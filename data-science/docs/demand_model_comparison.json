@@ -2,7 +2,7 @@
   {
     "model_name": "Naive",
     "forecast_horizon_days": 7,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.6697,
     "rmse": 5.3338,
     "wmape": 0.7128,
@@ -13,7 +13,7 @@
   {
     "model_name": "Naive",
     "forecast_horizon_days": 14,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.7736,
     "rmse": 5.7335,
     "wmape": 0.7053,
@@ -24,7 +24,7 @@
   {
     "model_name": "Naive",
     "forecast_horizon_days": 28,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.8255,
     "rmse": 5.8334,
     "wmape": 0.7142,
@@ -35,7 +35,7 @@
   {
     "model_name": "SeasonalNaive7",
     "forecast_horizon_days": 7,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.4127,
     "rmse": 4.8549,
     "wmape": 0.6442,
@@ -46,7 +46,7 @@
   {
     "model_name": "SeasonalNaive7",
     "forecast_horizon_days": 14,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.5148,
     "rmse": 5.2579,
     "wmape": 0.6395,
@@ -57,7 +57,7 @@
   {
     "model_name": "SeasonalNaive7",
     "forecast_horizon_days": 28,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.5564,
     "rmse": 5.3306,
     "wmape": 0.6462,
@@ -68,7 +68,7 @@
   {
     "model_name": "MovingAverage28",
     "forecast_horizon_days": 7,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.1011,
     "rmse": 4.232,
     "wmape": 0.561,
@@ -79,7 +79,7 @@
   {
     "model_name": "MovingAverage28",
     "forecast_horizon_days": 14,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.1765,
     "rmse": 4.6431,
     "wmape": 0.5535,
@@ -90,7 +90,7 @@
   {
     "model_name": "MovingAverage28",
     "forecast_horizon_days": 28,
-    "training_time_sec": 2.2747,
+    "training_time_sec": 1.2978,
     "mae": 2.2021,
     "rmse": 4.6491,
     "wmape": 0.5566,
@@ -101,7 +101,7 @@
   {
     "model_name": "RandomForest",
     "forecast_horizon_days": 7,
-    "training_time_sec": 60.27,
+    "training_time_sec": 51.36,
     "mae": 1.9611,
     "rmse": 3.8256,
     "wmape": 0.5236,
@@ -112,7 +112,7 @@
   {
     "model_name": "RandomForest",
     "forecast_horizon_days": 14,
-    "training_time_sec": 60.27,
+    "training_time_sec": 51.36,
     "mae": 2.0911,
     "rmse": 4.3081,
     "wmape": 0.5317,
@@ -123,7 +123,7 @@
   {
     "model_name": "RandomForest",
     "forecast_horizon_days": 28,
-    "training_time_sec": 60.27,
+    "training_time_sec": 51.36,
     "mae": 2.1305,
     "rmse": 4.3553,
     "wmape": 0.5385,
@@ -134,33 +134,33 @@
   {
     "model_name": "XGBoost",
     "forecast_horizon_days": 7,
-    "training_time_sec": 13.68,
-    "mae": 1.931,
-    "rmse": 3.8092,
-    "wmape": 0.5155,
-    "rmsse": 0.6852,
+    "training_time_sec": 16.13,
+    "mae": 1.9333,
+    "rmse": 3.8087,
+    "wmape": 0.5162,
+    "rmsse": 0.6862,
     "strengths": "High accuracy on tabular lag/calendar features, fast histogram training.",
     "weaknesses": "Sensitive to hyperparameters and requires careful lag construction."
   },
   {
     "model_name": "XGBoost",
     "forecast_horizon_days": 14,
-    "training_time_sec": 13.68,
-    "mae": 2.0548,
-    "rmse": 4.2554,
-    "wmape": 0.5225,
-    "rmsse": 0.7422,
+    "training_time_sec": 16.13,
+    "mae": 2.0593,
+    "rmse": 4.2614,
+    "wmape": 0.5237,
+    "rmsse": 0.7429,
     "strengths": "High accuracy on tabular lag/calendar features, fast histogram training.",
     "weaknesses": "Sensitive to hyperparameters and requires careful lag construction."
   },
   {
     "model_name": "XGBoost",
     "forecast_horizon_days": 28,
-    "training_time_sec": 13.68,
-    "mae": 2.0918,
-    "rmse": 4.3231,
-    "wmape": 0.5288,
-    "rmsse": 0.7737,
+    "training_time_sec": 16.13,
+    "mae": 2.0941,
+    "rmse": 4.3207,
+    "wmape": 0.5293,
+    "rmsse": 0.7741,
     "strengths": "High accuracy on tabular lag/calendar features, fast histogram training.",
     "weaknesses": "Sensitive to hyperparameters and requires careful lag construction."
   }

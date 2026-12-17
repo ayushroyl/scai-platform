@@ -2,7 +2,7 @@
   {
     "model_name": "LogisticRegression",
     "task": "delay_classification",
-    "training_time_sec": 1.2,
+    "training_time_sec": 0.77,
     "precision": 0.8897,
     "recall": 0.5552,
     "f1_score": 0.6837,
@@ -11,7 +11,7 @@
   {
     "model_name": "RandomForest",
     "task": "delay_classification",
-    "training_time_sec": 17.67,
+    "training_time_sec": 14.81,
     "precision": 0.8952,
     "recall": 0.588,
     "f1_score": 0.7098,
@@ -20,31 +20,31 @@
   {
     "model_name": "XGBoost",
     "task": "delay_classification",
-    "training_time_sec": 6.0,
-    "precision": 0.8804,
-    "recall": 0.596,
-    "f1_score": 0.7108,
-    "roc_auc": 0.7794
+    "training_time_sec": 3.6,
+    "precision": 0.877,
+    "recall": 0.5978,
+    "f1_score": 0.7109,
+    "roc_auc": 0.7792
   },
   {
     "model_name": "Ridge",
     "task": "delay_duration_days",
-    "training_time_sec": 2.27,
+    "training_time_sec": 0.85,
     "mae_days": 1.0098,
     "rmse_days": 1.2835
   },
   {
     "model_name": "RandomForestRegressor",
     "task": "delay_duration_days",
-    "training_time_sec": 87.24,
+    "training_time_sec": 44.17,
     "mae_days": 0.9598,
     "rmse_days": 1.2618
   },
   {
     "model_name": "XGBRegressor",
     "task": "delay_duration_days",
-    "training_time_sec": 12.11,
-    "mae_days": 0.9789,
-    "rmse_days": 1.2662
+    "training_time_sec": 2.05,
+    "mae_days": 0.9791,
+    "rmse_days": 1.2654
   }
 ]

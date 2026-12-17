@@ -1,5 +1,5 @@
 {
-  "classifier_name": "XGBoost",
+  "classifier_name": "RandomForest",
   "regressor_name": "RandomForestRegressor",
   "model_version": "1.0.0",
   "dataset": "DataCoSupplyChainDataset",
@@ -19,10 +19,10 @@
       "roc_auc": 0.7794
     },
     "XGBoost": {
-      "precision": 0.8804,
-      "recall": 0.596,
-      "f1_score": 0.7108,
-      "roc_auc": 0.7794
+      "precision": 0.877,
+      "recall": 0.5978,
+      "f1_score": 0.7109,
+      "roc_auc": 0.7792
     }
   },
   "regressor_metrics": {
@@ -35,8 +35,8 @@
       "rmse_days": 1.2618
     },
     "XGBRegressor": {
-      "mae_days": 0.9789,
-      "rmse_days": 1.2662
+      "mae_days": 0.9791,
+      "rmse_days": 1.2654
     }
   },
   "olist_benchmark": {
@@ -44,10 +44,10 @@
     "rows_evaluated": 96470,
     "late_rate": 0.0811,
     "xgboost_metrics": {
-      "precision": 0.1102,
-      "recall": 0.2644,
-      "f1_score": 0.1556,
-      "roc_auc": 0.6954
+      "precision": 0.1188,
+      "recall": 0.2929,
+      "f1_score": 0.1691,
+      "roc_auc": 0.7087
     }
   }
 }
