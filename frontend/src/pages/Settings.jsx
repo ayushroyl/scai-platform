@@ -65,7 +65,7 @@ export default function Settings() {
                 value={apiUrl}
                 onChange={(e) => setApiUrl(e.target.value)}
                 className="scai-input pl-9"
-                placeholder="http://localhost:5000/api"
+                placeholder="http://localhost:8000/api"
               />
             </div>
             <button
