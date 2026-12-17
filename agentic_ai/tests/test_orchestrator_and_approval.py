@@ -97,6 +97,10 @@ def test_human_approval_and_rejection_guard() -> None:
     outcome = orch.approval_service.execute_if_approved(rec_id)
     assert outcome["executed"] is True
 
+    # Re-deciding an already approved recommendation must raise ValueError
+    with pytest.raises(ValueError, match="already decided"):
+        orch.submit_human_decision(rec_id, "reject", note="Too late")
+
     # Rejection on second workflow blocks execution
     res_rej = orch.handle_event(
         {

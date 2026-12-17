@@ -30,19 +30,20 @@ class InventoryAgent(BaseAgent):
                 ),
             )
 
+        horizon_days = int(p.get("horizon_days", 7))
         res = self._inventory.evaluate_inventory(
             product_id=str(product_id),
             store_id=str(store_id),
             current_stock=p.get("current_stock"),
             in_transit_qty=float(p.get("in_transit_qty", 0.0)),
-            lead_time_days=float(p.get("lead_time_days", 5.0)),
-            horizon_days=int(p.get("horizon_days", 7)),
+            lead_time_days=float(p["lead_time_days"]) if p.get("lead_time_days") is not None else None,
+            horizon_days=horizon_days,
         )
 
         risk_level = res["stockout_risk_level"]
         findings = [
             f"{product_id} @ {store_id}: forecast daily demand = {res['forecast_daily_demand']} units "
-            f"(7d total = {res['forecast_horizon_demand']}).",
+            f"({horizon_days}d total = {res['forecast_horizon_demand']}).",
             f"Net available stock = {res['net_available_stock']} vs Reorder Point = {res['reorder_point']} "
             f"(Safety Stock = {res['safety_stock']}).",
             f"Stockout risk: {res['stockout_risk_score']:.1%} ({risk_level.upper()}).",

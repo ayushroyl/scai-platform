@@ -163,8 +163,8 @@ def generate_and_rank_recovery_plan(
             )
         )
 
-    # 4. Combined strategy when both inventory + routing/supplier signals are present
-    if inv_data.get("ok") and (dist_data.get("ok") or alternatives):
+    # 4. Combined strategy when both inventory and distribution routing signals are present
+    if inv_data.get("ok") and dist_data.get("ok"):
         c4 = TradeoffCriteria(
             estimated_cost_usd=520.0,
             expected_delay_reduction_days=round(min(delay_days + 0.5, 3.0), 2),

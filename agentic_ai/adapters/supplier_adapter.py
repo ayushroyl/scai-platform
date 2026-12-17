@@ -44,6 +44,7 @@ class SupplierAdapter:
                 (df["seller_id"].astype(str) != str(supplier_id))
                 & (df["historical_order_volume"] >= min_orders_for_alt)
                 & (df["risk_category"] == "LOW")
+                & (df["supplier_score"] > float(record["supplier_score"]))
             ]
             .sort_values(["supplier_score", "historical_order_volume"], ascending=[False, False])
             .head(alternatives_limit)

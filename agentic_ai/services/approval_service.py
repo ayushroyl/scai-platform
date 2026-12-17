@@ -71,6 +71,10 @@ class HumanApprovalService:
             raise ValueError("decision must be 'approve' or 'reject'.")
 
         rec = self._records[recommendation_id]
+        if rec.status != "Pending":
+            raise ValueError(
+                f"Recommendation '{recommendation_id}' was already decided as '{rec.status}'."
+            )
         now_iso = datetime.now(timezone.utc).isoformat()
         rec.status = "Approved" if norm.startswith("approve") else "Rejected"
         rec.decision_note = note

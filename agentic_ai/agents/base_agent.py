@@ -25,10 +25,11 @@ class BaseAgent(ABC):
     def run(self, task: AgentTask) -> AgentResponse:
         """Execute `_execute` with timeout protection and uniform error handling."""
         t0 = time.perf_counter()
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+        future = pool.submit(self._execute, task)
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(self._execute, task)
-                response = future.result(timeout=task.timeout_seconds)
+            response = future.result(timeout=task.timeout_seconds)
+            pool.shutdown(wait=True)
             response.execution_time_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.logger.info(
                 "Agent %s finished event=%s status=%s risk=%s (%.1f ms)",
@@ -40,6 +41,7 @@ class BaseAgent(ABC):
             )
             return response
         except concurrent.futures.TimeoutError:
+            pool.shutdown(wait=False, cancel_futures=True)
             elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
             self.logger.error(
                 "Agent %s timed out after %.1fs on event=%s",
@@ -58,6 +60,7 @@ class BaseAgent(ABC):
                 error_message=f"Timeout after {task.timeout_seconds}s",
             )
         except Exception as exc:
+            pool.shutdown(wait=False, cancel_futures=True)
             elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
             self.logger.exception("Agent %s failed on event=%s", self.agent_name, task.event_id)
             return AgentResponse(

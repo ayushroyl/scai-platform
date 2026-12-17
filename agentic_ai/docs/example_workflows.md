@@ -24,6 +24,15 @@
 }
 ```
 
+## Human Decision Request (`POST /api/recommendations/{recommendation_id}/decision`)
+```json
+{
+  "decision": "approve",
+  "note": "Approved for demo",
+  "decided_by": "ops_lead"
+}
+```
+
 ## Observed Orchestrator & Human Approval Output
 ```json
 {

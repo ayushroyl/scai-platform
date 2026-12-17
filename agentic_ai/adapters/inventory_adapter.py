@@ -46,8 +46,8 @@ class InventoryAdapter:
         store_id: str,
         current_stock: float | None = None,
         in_transit_qty: float = 0.0,
-        lead_time_days: float = 5.0,
-        lead_time_std_days: float = 1.0,
+        lead_time_days: float | None = None,
+        lead_time_std_days: float | None = None,
         unit_cost: float = 5.0,
         ordering_cost: float = 50.0,
         holding_rate: float = 0.20,
@@ -66,17 +66,24 @@ class InventoryAdapter:
         missing_fields: list[str] = []
         synthetic_used = False
         resolved_stock = current_stock
+        resolved_lt = lead_time_days
+        resolved_lt_std = lead_time_std_days
 
         if resolved_stock is None:
             syn_row = self._load_synthetic_row(product_id, store_id)
             synthetic_used = True
             if syn_row is not None:
                 resolved_stock = float(syn_row["synthetic_stock_on_hand"])
-                lead_time_days = float(syn_row.get("assumed_lead_time_days", lead_time_days))
-                lead_time_std_days = float(syn_row.get("assumed_lead_time_std_days", lead_time_std_days))
+                if resolved_lt is None:
+                    resolved_lt = float(syn_row.get("assumed_lead_time_days", 5.0))
+                if resolved_lt_std is None:
+                    resolved_lt_std = float(syn_row.get("assumed_lead_time_std_days", 1.0))
             else:
                 resolved_stock = 0.0
                 missing_fields.append("current_stock")
+
+        lead_time_days = float(resolved_lt if resolved_lt is not None else 5.0)
+        lead_time_std_days = float(resolved_lt_std if resolved_lt_std is not None else 1.0)
 
         if resolved_stock < 0 or in_transit_qty < 0:
             raise ValueError("Stock quantities must be non-negative.")
