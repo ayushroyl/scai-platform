@@ -1,10 +1,12 @@
-import { AlertTriangle, Eye, Plus, Search, Truck } from 'lucide-react';
+import { AlertTriangle, Eye, MapPin, Plus, Search, Truck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import DataTable from '../components/DataTable';
 import Header from '../components/Header';
 import Loading from '../components/Loading';
 import Modal from '../components/Modal';
+import ShipmentMap from '../components/ShipmentMap';
 import StatusBadge from '../components/StatusBadge';
+import { KARNATAKA_CITIES } from '../services/osmService';
 import {
   createShipment,
   getShipments,
@@ -21,16 +23,17 @@ export default function ShipmentManagement() {
   const [statusFilter, setStatusFilter] = useState('All');
 
   const [selectedShipment, setSelectedShipment] = useState(null);
+  const [mapShipment, setMapShipment] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [form, setForm] = useState({
-    origin: '',
-    destination: '',
+    origin: KARNATAKA_CITIES[0].name,
+    destination: KARNATAKA_CITIES[1].name,
     transportAgent: '',
     expectedDelivery: '',
     cargo: '',
-    carrierMode: 'Ocean Freight',
+    carrierMode: 'Ground Freight',
     status: 'Pending',
   });
 
@@ -68,6 +71,9 @@ export default function ShipmentManagement() {
     if (selectedShipment?.id === id) {
       setSelectedShipment((prev) => ({ ...prev, ...res.data }));
     }
+    if (mapShipment?.id === id) {
+      setMapShipment((prev) => ({ ...prev, ...res.data }));
+    }
   }
 
   async function handleCreateSubmit(e) {
@@ -83,15 +89,16 @@ export default function ShipmentManagement() {
       const exists = prev.some((s) => s.id === res.data.id);
       return exists ? prev : [res.data, ...prev];
     });
+    setMapShipment(res.data);
     setSubmitting(false);
     setCreateOpen(false);
     setForm({
-      origin: '',
-      destination: '',
+      origin: KARNATAKA_CITIES[0].name,
+      destination: KARNATAKA_CITIES[1].name,
       transportAgent: '',
       expectedDelivery: '',
       cargo: '',
-      carrierMode: 'Ocean Freight',
+      carrierMode: 'Ground Freight',
       status: 'Pending',
     });
   }
@@ -158,9 +165,12 @@ export default function ShipmentManagement() {
           </select>
           <button
             type="button"
-            onClick={() => setSelectedShipment(row)}
+            onClick={() => {
+              setMapShipment(row);
+              setSelectedShipment(row);
+            }}
             className="rounded-md border border-slate-700 bg-[#0d1930] p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
-            title="View details"
+            title="View details & route on map"
           >
             <Eye className="h-3.5 w-3.5" />
           </button>
@@ -220,12 +230,30 @@ export default function ShipmentManagement() {
       {loading ? (
         <Loading message="Loading shipments..." />
       ) : (
-        <DataTable
-          columns={columns}
-          data={filtered}
-          onRowClick={(row) => setSelectedShipment(row)}
-          emptyMessage="No shipments match your current search or filter."
-        />
+        <>
+          <ShipmentMap
+            shipments={filtered}
+            selectedShipment={mapShipment}
+            onSelectShipment={(shp) => setMapShipment(shp)}
+            onOpenDetails={(shp) => setSelectedShipment(shp)}
+            onUsePickedLocation={(point) => {
+              setForm((prev) => ({
+                ...prev,
+                destination: point.label,
+              }));
+              setCreateOpen(true);
+            }}
+          />
+          <DataTable
+            columns={columns}
+            data={filtered}
+            onRowClick={(row) => {
+              setMapShipment(row);
+              setSelectedShipment(row);
+            }}
+            emptyMessage="No shipments match your current search or filter."
+          />
+        </>
       )}
 
       {/* Shipment Details Modal */}
@@ -251,7 +279,7 @@ export default function ShipmentManagement() {
               <StatusBadge status={selectedShipment.status} />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
               <div className="rounded-lg bg-[#081020] p-3 border border-slate-800">
                 <p className="text-slate-400">Cargo Manifest</p>
                 <p className="mt-1 font-medium text-white">{selectedShipment.cargo}</p>
@@ -261,6 +289,22 @@ export default function ShipmentManagement() {
                 <p className="mt-1 font-medium text-white">
                   {selectedShipment.expectedDelivery}
                 </p>
+              </div>
+              <div className="rounded-lg bg-[#081020] p-3 border border-slate-800">
+                <p className="text-slate-400 flex items-center gap-1">
+                  <MapPin className="h-3 w-3 text-blue-400" />
+                  {selectedShipment.hasLiveGps
+                    ? 'Live GPS Location'
+                    : 'Last Reported Location'}
+                </p>
+                <p className="mt-1 font-medium text-white">
+                  {selectedShipment.currentLocation || 'Unavailable'}
+                </p>
+                {selectedShipment.lastReportedAt && (
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    {selectedShipment.lastReportedAt}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -315,25 +359,43 @@ export default function ShipmentManagement() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs text-slate-300">Origin</label>
-              <input
-                type="text"
+              <select
                 value={form.origin}
                 onChange={(e) => setForm({ ...form, origin: e.target.value })}
-                placeholder="e.g. Shenzhen, CN"
                 className="scai-input"
                 required
-              />
+              >
+                <option value="" disabled>
+                  Select Origin City
+                </option>
+                {KARNATAKA_CITIES.map((city) => (
+                  <option key={city.name} value={city.name}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-300">Destination</label>
-              <input
-                type="text"
+              <select
                 value={form.destination}
                 onChange={(e) => setForm({ ...form, destination: e.target.value })}
-                placeholder="e.g. Los Angeles, US"
                 className="scai-input"
                 required
-              />
+              >
+                <option value="" disabled>
+                  Select Destination City
+                </option>
+                {KARNATAKA_CITIES.map((city) => (
+                  <option key={city.name} value={city.name}>
+                    {city.name}
+                  </option>
+                ))}
+                {form.destination &&
+                  !KARNATAKA_CITIES.some((c) => c.name === form.destination) && (
+                    <option value={form.destination}>{form.destination}</option>
+                  )}
+              </select>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

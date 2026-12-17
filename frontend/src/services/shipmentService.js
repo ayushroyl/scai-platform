@@ -3,18 +3,128 @@ import { MOCK_SHIPMENTS } from './mockData';
 
 let mockStore = [...MOCK_SHIPMENTS];
 
+const BACKEND_TO_UI_STATUS = {
+  CREATED: 'Pending',
+  DISPATCHED: 'In Transit',
+  IN_TRANSIT: 'In Transit',
+  OUT_FOR_DELIVERY: 'In Transit',
+  DELIVERED: 'Delivered',
+  DELAYED: 'Delayed',
+  MISSING: 'Delayed',
+  CANCELLED: 'Pending',
+};
+
+const UI_TO_BACKEND_STATUS = {
+  Pending: 'CREATED',
+  'In Transit': 'IN_TRANSIT',
+  Delivered: 'DELIVERED',
+  Delayed: 'DELAYED',
+};
+
+function extractCoords(obj, prefix) {
+  const nested = obj?.[`${prefix}Coords`] || obj?.[`${prefix}_coords`];
+  if (
+    nested &&
+    typeof nested.lat === 'number' &&
+    typeof nested.lng === 'number' &&
+    Number.isFinite(nested.lat) &&
+    Number.isFinite(nested.lng)
+  ) {
+    return { lat: nested.lat, lng: nested.lng };
+  }
+  const lat = obj?.[`${prefix}_lat`] ?? obj?.[`${prefix}Lat`];
+  const lng =
+    obj?.[`${prefix}_lng`] ??
+    obj?.[`${prefix}Lng`] ??
+    obj?.[`${prefix}_lon`] ??
+    obj?.[`${prefix}Lon`];
+  if (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng)
+  ) {
+    return { lat, lng };
+  }
+  return null;
+}
+
+export function normalizeShipment(raw) {
+  if (!raw) return raw;
+  const isBackendShape = Boolean(
+    raw.tracking_id || raw.current_location !== undefined || raw.product_name
+  );
+  const rawStatus = raw.status || 'Pending';
+  const uiStatus = BACKEND_TO_UI_STATUS[rawStatus] || rawStatus;
+
+  const expectedIso = raw.expected_delivery || raw.expectedDelivery || '';
+  const expectedDisplay = expectedIso ? String(expectedIso).slice(0, 10) : 'TBD';
+
+  const currentLocation = raw.current_location ?? raw.currentLocation ?? '';
+  const lastReportedAt =
+    raw.updated_at || raw.lastReportedAt || raw.created_at || null;
+
+  const originCoords = extractCoords(raw, 'origin');
+  const destinationCoords = extractCoords(raw, 'destination');
+  const currentCoords =
+    extractCoords(raw, 'current') ||
+    (typeof raw.lat === 'number' && typeof raw.lng === 'number'
+      ? { lat: raw.lat, lng: raw.lng }
+      : null);
+
+  return {
+    ...raw,
+    id: raw.tracking_id || raw.id,
+    backendId: isBackendShape ? raw.id : undefined,
+    origin: raw.origin || '',
+    destination: raw.destination || '',
+    currentLocation,
+    lastReportedAt,
+    hasLiveGps: Boolean(raw.has_live_gps ?? raw.hasLiveGps ?? false),
+    originCoords,
+    destinationCoords,
+    currentCoords,
+    transportAgent: raw.transport_agent || raw.transportAgent || 'Assigned Carrier',
+    status: uiStatus,
+    rawStatus,
+    expectedDelivery: expectedDisplay,
+    expectedDeliveryIso: expectedIso || null,
+    delayed: Boolean(raw.delayed || uiStatus === 'Delayed' || rawStatus === 'MISSING'),
+    delayHours: raw.delay_hours ?? raw.delayHours ?? (uiStatus === 'Delayed' ? 8 : 0),
+    cargo: raw.product_name
+      ? `${raw.product_name}${raw.quantity ? ` (${raw.quantity} units)` : ''}`
+      : raw.cargo || 'Supply Freight',
+    carrierMode: raw.carrier_mode || raw.carrierMode || 'Freight Corridor',
+    progress:
+      raw.progress ??
+      (uiStatus === 'Delivered' ? 100 : uiStatus === 'Pending' ? 15 : 55),
+  };
+}
+
 export async function getShipments() {
-  return executeWithFallback(
+  const res = await executeWithFallback(
     () => api.get('/shipments'),
     () => [...mockStore]
+  );
+  const list = Array.isArray(res.data) ? res.data.map(normalizeShipment) : [];
+  return { ...res, data: list };
+}
+
+export async function getShipmentHistory(id) {
+  return executeWithFallback(
+    () => api.get(`/shipments/${encodeURIComponent(id)}/history`),
+    () => []
   );
 }
 
 export async function createShipment(payload) {
-  const newItem = {
+  const newItem = normalizeShipment({
     id: `SHP-${Math.floor(9050 + Math.random() * 900)}`,
     origin: payload.origin,
     destination: payload.destination,
+    currentLocation: payload.currentLocation || payload.origin,
+    lastReportedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+    hasLiveGps: false,
     transportAgent: payload.transportAgent,
     status: payload.status || 'Pending',
     expectedDelivery: payload.expectedDelivery,
@@ -23,28 +133,48 @@ export async function createShipment(payload) {
     cargo: payload.cargo || 'Standard Supply Freight',
     carrierMode: payload.carrierMode || 'Ocean Freight',
     progress: payload.status === 'Delivered' ? 100 : payload.status === 'Pending' ? 10 : 45,
+  });
+
+  const backendPayload = {
+    product_name: payload.cargo?.trim() || 'Supply Chain Cargo',
+    quantity: Number(payload.quantity) > 0 ? Number(payload.quantity) : 1,
+    origin: payload.origin.trim(),
+    destination: payload.destination.trim(),
+    expected_delivery: payload.expectedDelivery
+      ? new Date(payload.expectedDelivery).toISOString()
+      : null,
   };
 
-  return executeWithFallback(
-    () => api.post('/shipments', payload),
+  const res = await executeWithFallback(
+    () => api.post('/shipments', backendPayload),
     () => {
       mockStore = [newItem, ...mockStore];
       return newItem;
     }
   );
+  return { ...res, data: normalizeShipment(res.data) };
 }
 
-export async function updateShipmentStatus(id, status) {
-  return executeWithFallback(
-    () => api.patch(`/shipments/${id}/status`, { status }),
+export async function updateShipmentStatus(id, status, location = null, remarks = null) {
+  const backendStatus = UI_TO_BACKEND_STATUS[status] || status;
+  const body = { status: backendStatus };
+  if (location) body.location = location;
+  if (remarks) body.remarks = remarks;
+
+  const res = await executeWithFallback(
+    () => api.patch(`/shipments/${encodeURIComponent(id)}/status`, body),
     () => {
       mockStore = mockStore.map((s) =>
         s.id === id
           ? {
               ...s,
               status,
+              currentLocation:
+                location ||
+                (status === 'Delivered' ? s.destination : s.currentLocation),
+              lastReportedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
               delayed: status === 'Delayed',
-              delayHours: status === 'Delayed' ? Math.max(s.delayHours, 8) : 0,
+              delayHours: status === 'Delayed' ? Math.max(s.delayHours || 0, 8) : 0,
               progress: status === 'Delivered' ? 100 : status === 'Pending' ? 15 : s.progress,
             }
           : s
@@ -52,4 +182,5 @@ export async function updateShipmentStatus(id, status) {
       return mockStore.find((s) => s.id === id);
     }
   );
+  return { ...res, data: normalizeShipment(res.data) };
 }
