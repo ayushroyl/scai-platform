@@ -1,0 +1,3 @@
+project-includes = ["agentic_ai", "data-science"]
+search-path = [".", "data-science"]
+python-interpreter-path = "data-science/.venv/Scripts/python.exe"
