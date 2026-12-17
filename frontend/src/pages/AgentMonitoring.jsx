@@ -5,6 +5,7 @@ import Loading from '../components/Loading';
 import StatusBadge from '../components/StatusBadge';
 import AgentDashboard from '../dashboards/AgentDashboard';
 import { getAgents, triggerAgentSync } from '../services/agentService';
+import { subscribeRealtimeEvents } from '../services/websocketService';
 
 export default function AgentMonitoring() {
   const [agents, setAgents] = useState([]);
@@ -25,6 +26,11 @@ export default function AgentMonitoring() {
 
   useEffect(() => {
     loadAgents();
+    return subscribeRealtimeEvents((evt) => {
+      if (evt.event === 'workflow:updated' || evt.event === 'recommendation:decided') {
+        loadAgents();
+      }
+    });
   }, [loadAgents]);
 
   async function handleRunCheck(agent) {

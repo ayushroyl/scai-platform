@@ -17,8 +17,8 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid enterprise email address.');
+    if (!email.trim() || email.trim().length < 2) {
+      setError('Please enter a valid username or work email.');
       return;
     }
     if (!password || password.length < 6) {

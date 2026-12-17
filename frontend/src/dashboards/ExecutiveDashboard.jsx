@@ -108,26 +108,31 @@ export default function ExecutiveDashboard({
       })),
   ].slice(0, 5);
 
+  const lowStockItems = inventory.filter((i) => i.status !== 'In Stock');
+  const firstDelayed = shipments.find((s) => s.status === 'Delayed' || s.delayed);
   const aiInsights = [
     {
       id: 'INS-1',
       title: 'Corridor Risk Concentration',
       summary:
         delayedShipments > 0
-          ? `${delayedShipments} shipment(s) currently experience delays. Rerouting SHP-9042 via Frankfurt mitigates SLA penalty exposure.`
-          : 'All active freight lanes are operating within expected SLA thresholds.',
+          ? `${delayedShipments} shipment(s) flagged delayed${firstDelayed ? ` (e.g., ${firstDelayed.id})` : ''}. Review AI rerouting recommendations.`
+          : 'All tracked freight lanes are operating within expected SLA thresholds.',
     },
     {
       id: 'INS-2',
       title: 'Inventory Replenishment Priority',
-      summary: `${
-        inventory.filter((i) => i.status !== 'In Stock').length
-      } SKU(s) are below safety thresholds. Immediate bridge procurement recommended for BAT-LFP-48V.`,
+      summary:
+        lowStockItems.length > 0
+          ? `${lowStockItems.length} SKU(s) are below safety thresholds (starting with ${lowStockItems[0].sku}).`
+          : 'All tracked warehouse SKUs are currently above safety stock.',
     },
     {
       id: 'INS-3',
       title: 'Supplier Tier Balancing',
-      summary: `Average supplier composite score is ${avgSupplierScore}%. Shifting 35% energy volume away from high-risk tier reduces lead-time variance.`,
+      summary: suppliers.length
+        ? `Average supplier composite score is ${avgSupplierScore}% across ${suppliers.length} monitored partner(s).`
+        : 'No supplier score records loaded yet.',
     },
   ];
 

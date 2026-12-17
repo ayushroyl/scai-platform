@@ -5,6 +5,7 @@ import {
   Boxes,
   CheckCircle2,
   LayoutDashboard,
+  LineChart,
   Settings,
   Truck,
   Users,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { to: '/agents', label: 'AI Agents', icon: Bot },
   { to: '/disruptions', label: 'Disruptions', icon: AlertTriangle },
   { to: '/recommendations', label: 'AI Approvals', icon: CheckCircle2 },
+  { to: '/analytics', label: 'ML & Simulator', icon: LineChart },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 

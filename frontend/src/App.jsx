@@ -6,6 +6,7 @@ import DisruptionManagement from './pages/DisruptionManagement';
 import ExecutiveDashboard from './pages/ExecutiveDashboard';
 import InventoryManagement from './pages/InventoryManagement';
 import Login from './pages/Login';
+import PredictiveAnalytics from './pages/PredictiveAnalytics';
 import Recommendations from './pages/Recommendations';
 import Settings from './pages/Settings';
 import ShipmentManagement from './pages/ShipmentManagement';
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/agents" element={<AgentMonitoring />} />
             <Route path="/disruptions" element={<DisruptionManagement />} />
             <Route path="/recommendations" element={<Recommendations />} />
+            <Route path="/analytics" element={<PredictiveAnalytics />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

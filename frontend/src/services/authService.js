@@ -3,24 +3,48 @@ import api, { isForceDemoMode } from './api';
 export async function loginRequest({ email, password }) {
   if (!isForceDemoMode()) {
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const form = new URLSearchParams();
+      form.append('username', email.trim().toLowerCase());
+      form.append('password', password);
+
+      const response = await api.post('/auth/login', form, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      });
       const payload = response.data?.data ?? response.data;
-      if (payload?.token) {
+      const accessToken = payload?.access_token || payload?.token;
+      if (accessToken) {
+        let userInfo = payload.user;
+        if (!userInfo) {
+          try {
+            const meRes = await api.get('/auth/me', {
+              headers: { Authorization: `Bearer ${accessToken}` },
+            });
+            userInfo = meRes.data;
+          } catch {
+            userInfo = {
+              username: email.trim().toLowerCase(),
+              role: payload.role || 'operator',
+            };
+          }
+        }
         return {
-          token: payload.token,
-          user: payload.user || { email, name: email.split('@')[0], role: 'Operator' },
+          token: accessToken,
+          user: {
+            id: userInfo.id,
+            email: userInfo.username || email,
+            name: (userInfo.username || email).split('@')[0].toUpperCase(),
+            role: userInfo.role || payload.role || 'operator',
+          },
           isMock: false,
         };
       }
     } catch (err) {
-      // Only fall back to demo mode if the backend is unreachable or endpoint does not exist (404)
       if (!err.isNetworkError && err.status !== 404) {
-        throw new Error(err.message || 'Authentication failed');
+        throw new Error(err.raw?.response?.data?.detail || err.message || 'Authentication failed');
       }
     }
   }
 
-  // Clearly identified Demo Mode fallback when auth API is unavailable
   return {
     token: 'demo-scai-token-' + Date.now(),
     user: {

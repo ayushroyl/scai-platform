@@ -20,6 +20,7 @@ async def publish(event, tracking_id):
             queue.put_nowait(message)
 
 @router.websocket('/ws/shipments')
+@router.websocket('/ws/events')
 async def shipment_socket(ws: WebSocket):
     origin = ws.headers.get('origin')
     if origin and origin not in settings.origins:

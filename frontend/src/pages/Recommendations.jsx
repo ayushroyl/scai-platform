@@ -8,6 +8,7 @@ import {
   decideRecommendation,
   getRecommendations,
 } from '../services/recommendationService';
+import { subscribeRealtimeEvents } from '../services/websocketService';
 
 export default function Recommendations() {
   const [items, setItems] = useState([]);
@@ -27,6 +28,15 @@ export default function Recommendations() {
 
   useEffect(() => {
     loadRecommendations();
+    return subscribeRealtimeEvents((evt) => {
+      if (
+        evt.event === 'recommendation:created' ||
+        evt.event === 'recommendation:decided' ||
+        evt.event === 'workflow:updated'
+      ) {
+        loadRecommendations();
+      }
+    });
   }, [loadRecommendations]);
 
   async function handleDecision(id, decision) {
