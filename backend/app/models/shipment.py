@@ -21,6 +21,8 @@ class Shipment(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    inventory_id: Mapped[int | None] = mapped_column(ForeignKey("inventory.id"), nullable=True, index=True)
+    shipment_direction: Mapped[str | None] = mapped_column(String(20),nullable=True)
 
 class ShipmentEvent(Base):
     __tablename__ = 'shipment_events'
