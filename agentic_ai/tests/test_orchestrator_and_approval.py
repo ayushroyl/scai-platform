@@ -8,15 +8,15 @@ from agentic_ai.agents.base_agent import BaseAgent
 from agentic_ai.agents.impact_analysis_agent import ImpactAnalysisAgent
 from agentic_ai.agents.recovery_planning_agent import RecoveryPlanningAgent
 from agentic_ai.orchestrator.orchestrator import AgentOrchestrator
-from agentic_ai.schemas.agent_responses import AgentResponse, AgentTask
+from agentic_ai.schemas.agent_responses import AgentResponse, AgentTask, RiskLevel
 from agentic_ai.services.approval_service import ApprovalGuardError
 
 
 class _StubAgent(BaseAgent):
-    def __init__(self, name: str, risk: str, data: dict) -> None:
+    def __init__(self, name: str, risk: RiskLevel, data: dict) -> None:
         self.agent_name = name
         super().__init__()
-        self._risk = risk
+        self._risk: RiskLevel = risk
         self._data = data
 
     def _execute(self, task: AgentTask) -> AgentResponse:
