@@ -8,6 +8,13 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
 
+__all__ = [
+    "EventType",
+    "EventSource",
+    "SeverityLevel",
+    "SupplyChainEvent",
+]
+
 EventType = Literal[
     "shipment_delayed",
     "supplier_reliability_deteriorated",

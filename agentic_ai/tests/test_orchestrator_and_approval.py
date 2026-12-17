@@ -30,7 +30,7 @@ class _StubAgent(BaseAgent):
 
 
 def _build_stub_orchestrator() -> AgentOrchestrator:
-    agents = {
+    agents: dict[str, BaseAgent] = {
         "shipment_agent": _StubAgent(
             "shipment_agent",
             "high",
