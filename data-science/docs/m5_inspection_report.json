@@ -1,0 +1,239 @@
+{
+  "m5_dir": "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\datasets\\m5-forecasting-accuracy",
+  "available_files": [
+    "calendar.csv",
+    "sales_train_evaluation.csv",
+    "sales_train_validation.csv",
+    "sample_submission.csv",
+    "sell_prices.csv"
+  ],
+  "tables": {
+    "calendar.csv": {
+      "shape": [
+        1969,
+        14
+      ],
+      "columns": [
+        "date",
+        "wm_yr_wk",
+        "weekday",
+        "wday",
+        "month",
+        "year",
+        "d",
+        "event_name_1",
+        "event_type_1",
+        "event_name_2",
+        "event_type_2",
+        "snap_CA",
+        "snap_TX",
+        "snap_WI"
+      ],
+      "dtypes": {
+        "date": "object",
+        "wm_yr_wk": "int64",
+        "weekday": "object",
+        "wday": "int64",
+        "month": "int64",
+        "year": "int64",
+        "d": "object",
+        "event_name_1": "object",
+        "event_type_1": "object",
+        "event_name_2": "object",
+        "event_type_2": "object",
+        "snap_CA": "int64",
+        "snap_TX": "int64",
+        "snap_WI": "int64"
+      },
+      "missing_values": {
+        "event_name_1": 1807,
+        "event_type_1": 1807,
+        "event_name_2": 1964,
+        "event_type_2": 1964
+      },
+      "duplicate_rows": 0,
+      "date_range": [
+        "2011-01-29",
+        "2016-06-19"
+      ],
+      "unique_events_1": 30,
+      "unique_events_2": 4
+    },
+    "sell_prices.csv": {
+      "shape": [
+        6841121,
+        4
+      ],
+      "columns": [
+        "store_id",
+        "item_id",
+        "wm_yr_wk",
+        "sell_price"
+      ],
+      "dtypes": {
+        "store_id": "category",
+        "item_id": "category",
+        "wm_yr_wk": "int32",
+        "sell_price": "float32"
+      },
+      "missing_values": {},
+      "duplicate_keys": 0,
+      "price_summary": {
+        "min": 0.009999999776482582,
+        "median": 3.4700000286102295,
+        "mean": 4.41095495223999,
+        "max": 107.31999969482422
+      },
+      "unique_stores": 10,
+      "unique_items": 3049
+    },
+    "sales_train_validation.csv": {
+      "shape": [
+        30490,
+        1919
+      ],
+      "id_columns": [
+        "id",
+        "item_id",
+        "dept_id",
+        "cat_id",
+        "store_id",
+        "state_id"
+      ],
+      "num_day_columns": 1913,
+      "first_day": "d_1",
+      "last_day": "d_1913",
+      "missing_values_total": 0,
+      "duplicate_ids": 0,
+      "duplicate_item_store_pairs": 0,
+      "unique_items": 3049,
+      "unique_stores": 10,
+      "unique_departments": 7,
+      "unique_categories": 3,
+      "unique_states": 3,
+      "product_store_combinations": 30490,
+      "categories": [
+        "FOODS",
+        "HOBBIES",
+        "HOUSEHOLD"
+      ],
+      "departments": [
+        "FOODS_1",
+        "FOODS_2",
+        "FOODS_3",
+        "HOBBIES_1",
+        "HOBBIES_2",
+        "HOUSEHOLD_1",
+        "HOUSEHOLD_2"
+      ],
+      "stores": [
+        "CA_1",
+        "CA_2",
+        "CA_3",
+        "CA_4",
+        "TX_1",
+        "TX_2",
+        "TX_3",
+        "WI_1",
+        "WI_2",
+        "WI_3"
+      ],
+      "states": [
+        "CA",
+        "TX",
+        "WI"
+      ],
+      "daily_sales_distribution": {
+        "min": 0,
+        "p25": 0.0,
+        "median": 0.0,
+        "mean": 1.1263,
+        "p75": 1.0,
+        "p95": 5.0,
+        "p99": 15.0,
+        "max": 763,
+        "total_units_sold": 65695409
+      },
+      "zero_sales_fraction": 0.682,
+      "zero_sales_fraction_by_category": {
+        "HOBBIES": 0.7728,
+        "HOUSEHOLD": 0.7177,
+        "FOODS": 0.6202
+      }
+    },
+    "sales_train_evaluation.csv": {
+      "shape": [
+        30490,
+        1947
+      ],
+      "id_columns": [
+        "id",
+        "item_id",
+        "dept_id",
+        "cat_id",
+        "store_id",
+        "state_id"
+      ],
+      "num_day_columns": 1941,
+      "first_day": "d_1",
+      "last_day": "d_1941",
+      "missing_values_total": 0,
+      "duplicate_ids": 0,
+      "duplicate_item_store_pairs": 0,
+      "unique_items": 3049,
+      "unique_stores": 10,
+      "unique_departments": 7,
+      "unique_categories": 3,
+      "unique_states": 3,
+      "product_store_combinations": 30490,
+      "categories": [
+        "FOODS",
+        "HOBBIES",
+        "HOUSEHOLD"
+      ],
+      "departments": [
+        "FOODS_1",
+        "FOODS_2",
+        "FOODS_3",
+        "HOBBIES_1",
+        "HOBBIES_2",
+        "HOUSEHOLD_1",
+        "HOUSEHOLD_2"
+      ],
+      "stores": [
+        "CA_1",
+        "CA_2",
+        "CA_3",
+        "CA_4",
+        "TX_1",
+        "TX_2",
+        "TX_3",
+        "WI_1",
+        "WI_2",
+        "WI_3"
+      ],
+      "states": [
+        "CA",
+        "TX",
+        "WI"
+      ],
+      "daily_sales_distribution": {
+        "min": 0,
+        "p25": 0.0,
+        "median": 0.0,
+        "mean": 1.1309,
+        "p75": 1.0,
+        "p95": 5.0,
+        "p99": 15.0,
+        "max": 763,
+        "total_units_sold": 66927173
+      },
+      "zero_sales_fraction": 0.68,
+      "zero_sales_fraction_by_category": {
+        "HOBBIES": 0.7715,
+        "HOUSEHOLD": 0.716,
+        "FOODS": 0.6177
+      }
+    }
+  }
+}

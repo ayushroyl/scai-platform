@@ -1,0 +1,19 @@
+{
+  "total_suppliers_scored": 3095,
+  "risk_distribution": {
+    "LOW": 1582,
+    "MEDIUM": 1303,
+    "HIGH": 210
+  },
+  "mean_supplier_score": 84.83,
+  "median_supplier_score": 89.74,
+  "weights": {
+    "on_time_delivery_rate": 0.35,
+    "order_fulfilment_rate": 0.25,
+    "dispatch_on_time_rate": 0.2,
+    "lead_time_stability": 0.1,
+    "review_quality_norm": 0.1
+  },
+  "quality_proxy_note": "Olist does not contain factory quality rejection rates or ground-truth supplier failure labels; customer review_score is used as a transparent satisfaction proxy and no fabricated failure classifier is trained.",
+  "output_parquet": "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\datasets\\processed\\supplier_reliability_scores.parquet"
+}

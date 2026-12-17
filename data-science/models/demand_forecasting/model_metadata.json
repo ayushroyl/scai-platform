@@ -1,0 +1,14 @@
+{
+  "model_name": "XGBoost",
+  "best_overall_on_wmape": "XGBoost",
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-17T07:45:31.290844+00:00",
+  "artifact_path": "demand_model.joblib",
+  "target": "sales",
+  "metrics_28d": {
+    "mae": 2.0918,
+    "rmse": 4.3231,
+    "wmape": 0.5288,
+    "rmsse": 0.7737
+  }
+}

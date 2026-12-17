@@ -1,0 +1,667 @@
+{
+  "total_anomalies_flagged": 571,
+  "domain_summaries": {
+    "dataco_shipment_orders": {
+      "rows_evaluated": 15000,
+      "anomalies_flagged": 22
+    },
+    "olist_shipping_costs": {
+      "rows_evaluated": 15000,
+      "anomalies_flagged": 302
+    },
+    "m5_product_demand": {
+      "rows_evaluated": 15000,
+      "anomalies_flagged": 230
+    },
+    "synthetic_inventory": {
+      "rows_evaluated": 500,
+      "anomalies_flagged": 17
+    }
+  },
+  "sample_anomalies": [
+    {
+      "entity_id": "70653",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6167,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 4.0,
+        "delay_days": 0.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.18,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "74561",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6163,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.05,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "74533",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6286,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 4.0,
+        "delay_days": 2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.18,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "74547",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6135,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 3.0,
+        "delay_days": -1.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.01,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70635",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6725,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 6.0,
+        "delay_days": 4.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.18,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70706",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6537,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.2,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70508",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6243,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 4.0,
+        "delay_days": 0.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.2,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "74546",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6215,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.02,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70531",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6299,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.13,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70813",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6724,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 4.0,
+        "delay_days": 2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.25,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "22416",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "MEDIUM",
+      "anomaly_score": 0.6144,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 5.0,
+        "Sales": 49.95,
+        "Order Item Discount Rate": 0.0,
+        "modified_z_max": 2.73,
+        "detectors_flagged": [
+          "IsolationForest",
+          "LocalOutlierFactor"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70667",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6135,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 3.0,
+        "delay_days": -1.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.01,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70746",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6293,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.15,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70795",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.7077,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 6.0,
+        "delay_days": 4.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.25,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70726",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.636,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.17,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "75095",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "MEDIUM",
+      "anomaly_score": 0.6316,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 6.0,
+        "delay_days": 2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 532.58,
+        "Order Item Discount Rate": 0.25,
+        "modified_z_max": 2.81,
+        "detectors_flagged": [
+          "IsolationForest",
+          "LocalOutlierFactor"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70771",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6163,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 2.0,
+        "delay_days": -2.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.05,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70743",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6167,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 4.0,
+        "delay_days": 0.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.18,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70774",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.663,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 0.0,
+        "delay_days": 0.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.02,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70527",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6246,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 3.0,
+        "delay_days": -1.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.18,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70707",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6246,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 3.0,
+        "delay_days": -1.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.18,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "70688",
+      "entity_type": "shipment_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShipmentDelayOrOrderAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6243,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "Days for shipping (real)": 4.0,
+        "delay_days": 0.0,
+        "Order Item Quantity": 1.0,
+        "Sales": 1500.0,
+        "Order Item Discount Rate": 0.2,
+        "modified_z_max": 10.97,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "190f1efcb8b7f7fdcf6690c0c3e78c39",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6629,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 29.9,
+        "freight_value": 51.48,
+        "freight_to_price_ratio": 1.722,
+        "modified_z_max": 8.62,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "84ef655de633562e82760bbd2b1a1b63",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6691,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 189.9,
+        "freight_value": 90.0,
+        "freight_to_price_ratio": 0.474,
+        "modified_z_max": 13.58,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "a2c95702477a50387ec1b32968bd9d40",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6705,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 394.9,
+        "freight_value": 89.35,
+        "freight_to_price_ratio": 0.226,
+        "modified_z_max": 13.46,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "1da6c2d53ad9f033ccf54f16801546eb",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6777,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 13.9,
+        "freight_value": 34.15,
+        "freight_to_price_ratio": 2.457,
+        "modified_z_max": 12.88,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "a1ca351ecfd6a7962ae956aeb0c9f96c",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6593,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 7.68,
+        "freight_value": 18.23,
+        "freight_to_price_ratio": 2.374,
+        "modified_z_max": 12.4,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "911caddee9193485ecfacba64e139beb",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6935,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 139.0,
+        "freight_value": 107.3,
+        "freight_to_price_ratio": 0.772,
+        "modified_z_max": 16.77,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "1bb86f8d6d2967cbf88b8a487d536e43",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.6567,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 30.9,
+        "freight_value": 50.85,
+        "freight_to_price_ratio": 1.646,
+        "modified_z_max": 8.18,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    },
+    {
+      "entity_id": "cfb601982b3ff65c1821561ec49625bd",
+      "entity_type": "olist_freight_order",
+      "anomaly_detected": true,
+      "anomaly_type": "ShippingCostAnomaly",
+      "severity": "HIGH",
+      "anomaly_score": 0.7579,
+      "detector_consensus": 2,
+      "supporting_features": {
+        "price": 1999.99,
+        "freight_value": 64.89,
+        "freight_to_price_ratio": 0.032,
+        "modified_z_max": 30.46,
+        "detectors_flagged": [
+          "IsolationForest",
+          "RobustZScore"
+        ],
+        "interpretation_note": "Statistical outlier flagged for operational review; not confirmed fraud or disruption."
+      }
+    }
+  ]
+}

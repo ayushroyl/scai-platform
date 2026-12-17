@@ -1,0 +1,47 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets & environment
+.env
+.env.*
+*.key
+*.pem
+
+# Raw and processed datasets (never commit large datasets)
+datasets/raw/**
+!datasets/raw/.gitkeep
+datasets/processed/**
+!datasets/processed/.gitkeep
+*.csv
+*.parquet
+*.feather
+
+# Large model binaries (keep JSON metadata, feature lists, and metrics)
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.keras
+*.pt
+*.pth
+*.onnx
+*.bin
+models/**/*.joblib
+models/**/*.pkl
+
+# Logs & temp
+*.log
+logs/
+tmp/

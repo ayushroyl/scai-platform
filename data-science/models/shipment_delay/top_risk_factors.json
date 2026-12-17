@@ -1,0 +1,50 @@
+[
+  {
+    "feature": "cat__Shipping Mode_Standard Class",
+    "importance": 0.5532
+  },
+  {
+    "feature": "cat__Shipping Mode_First Class",
+    "importance": 0.17345
+  },
+  {
+    "feature": "cat__Shipping Mode_Same Day",
+    "importance": 0.07672
+  },
+  {
+    "feature": "cat__Shipping Mode_Second Class",
+    "importance": 0.07341
+  },
+  {
+    "feature": "num__Days for shipment (scheduled)",
+    "importance": 0.06065
+  },
+  {
+    "feature": "num__order_hour",
+    "importance": 0.00378
+  },
+  {
+    "feature": "cat__Order Region_Eastern Europe",
+    "importance": 0.00133
+  },
+  {
+    "feature": "cat__Order Region_West of USA ",
+    "importance": 0.00131
+  },
+  {
+    "feature": "cat__Order Region_East Africa",
+    "importance": 0.00128
+  },
+  {
+    "feature": "cat__Order Region_US Center ",
+    "importance": 0.00126
+  },
+  {
+    "feature": "cat__Order Region_Northern Europe",
+    "importance": 0.00125
+  },
+  {
+    "feature": "cat__Order Region_South Asia",
+    "importance": 0.00123
+  }
+]

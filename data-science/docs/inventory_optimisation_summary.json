@@ -1,0 +1,20 @@
+{
+  "items_optimised": 500,
+  "abc_counts": {
+    "A": 223,
+    "B": 147,
+    "C": 130
+  },
+  "xyz_counts": {
+    "Y": 263,
+    "X": 119,
+    "Z": 118
+  },
+  "stockout_risk_counts": {
+    "LOW": 334,
+    "HIGH": 132,
+    "MEDIUM": 34
+  },
+  "items_needing_reorder": 181,
+  "synthetic_stock_warning": "Current stock levels and wholesale/ordering cost parameters are synthetic assumptions combined with real M5 historical sales statistics."
+}

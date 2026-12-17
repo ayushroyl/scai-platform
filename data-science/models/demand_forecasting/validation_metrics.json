@@ -1,0 +1,32 @@
+{
+  "Naive": {
+    "mae": 2.8255,
+    "rmse": 5.8334,
+    "wmape": 0.7142,
+    "rmsse": 0.9977
+  },
+  "SeasonalNaive7": {
+    "mae": 2.5564,
+    "rmse": 5.3306,
+    "wmape": 0.6462,
+    "rmsse": 0.9867
+  },
+  "MovingAverage28": {
+    "mae": 2.2021,
+    "rmse": 4.6491,
+    "wmape": 0.5566,
+    "rmsse": 0.7845
+  },
+  "RandomForest": {
+    "mae": 2.1305,
+    "rmse": 4.3553,
+    "wmape": 0.5385,
+    "rmsse": 0.7762
+  },
+  "XGBoost": {
+    "mae": 2.0918,
+    "rmse": 4.3231,
+    "wmape": 0.5288,
+    "rmsse": 0.7737
+  }
+}

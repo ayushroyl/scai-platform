@@ -1,0 +1,167 @@
+[
+  {
+    "model_name": "Naive",
+    "forecast_horizon_days": 7,
+    "training_time_sec": 2.2747,
+    "mae": 2.6697,
+    "rmse": 5.3338,
+    "wmape": 0.7128,
+    "rmsse": 0.9052,
+    "strengths": "Zero training cost, strong short-term anchor for stable SKUs.",
+    "weaknesses": "Ignores weekly seasonality, trends, prices, and holidays."
+  },
+  {
+    "model_name": "Naive",
+    "forecast_horizon_days": 14,
+    "training_time_sec": 2.2747,
+    "mae": 2.7736,
+    "rmse": 5.7335,
+    "wmape": 0.7053,
+    "rmsse": 0.963,
+    "strengths": "Zero training cost, strong short-term anchor for stable SKUs.",
+    "weaknesses": "Ignores weekly seasonality, trends, prices, and holidays."
+  },
+  {
+    "model_name": "Naive",
+    "forecast_horizon_days": 28,
+    "training_time_sec": 2.2747,
+    "mae": 2.8255,
+    "rmse": 5.8334,
+    "wmape": 0.7142,
+    "rmsse": 0.9977,
+    "strengths": "Zero training cost, strong short-term anchor for stable SKUs.",
+    "weaknesses": "Ignores weekly seasonality, trends, prices, and holidays."
+  },
+  {
+    "model_name": "SeasonalNaive7",
+    "forecast_horizon_days": 7,
+    "training_time_sec": 2.2747,
+    "mae": 2.4127,
+    "rmse": 4.8549,
+    "wmape": 0.6442,
+    "rmsse": 0.9071,
+    "strengths": "Captures weekly retail shopping cycles with zero parameters.",
+    "weaknesses": "Cannot adapt to price changes, holidays, or recent level shifts."
+  },
+  {
+    "model_name": "SeasonalNaive7",
+    "forecast_horizon_days": 14,
+    "training_time_sec": 2.2747,
+    "mae": 2.5148,
+    "rmse": 5.2579,
+    "wmape": 0.6395,
+    "rmsse": 0.9572,
+    "strengths": "Captures weekly retail shopping cycles with zero parameters.",
+    "weaknesses": "Cannot adapt to price changes, holidays, or recent level shifts."
+  },
+  {
+    "model_name": "SeasonalNaive7",
+    "forecast_horizon_days": 28,
+    "training_time_sec": 2.2747,
+    "mae": 2.5564,
+    "rmse": 5.3306,
+    "wmape": 0.6462,
+    "rmsse": 0.9867,
+    "strengths": "Captures weekly retail shopping cycles with zero parameters.",
+    "weaknesses": "Cannot adapt to price changes, holidays, or recent level shifts."
+  },
+  {
+    "model_name": "MovingAverage28",
+    "forecast_horizon_days": 7,
+    "training_time_sec": 2.2747,
+    "mae": 2.1011,
+    "rmse": 4.232,
+    "wmape": 0.561,
+    "rmsse": 0.7039,
+    "strengths": "Smooths daily noise and reduces variance on intermittent items.",
+    "weaknesses": "Lags behind sudden demand changes and ignores calendar events."
+  },
+  {
+    "model_name": "MovingAverage28",
+    "forecast_horizon_days": 14,
+    "training_time_sec": 2.2747,
+    "mae": 2.1765,
+    "rmse": 4.6431,
+    "wmape": 0.5535,
+    "rmsse": 0.7539,
+    "strengths": "Smooths daily noise and reduces variance on intermittent items.",
+    "weaknesses": "Lags behind sudden demand changes and ignores calendar events."
+  },
+  {
+    "model_name": "MovingAverage28",
+    "forecast_horizon_days": 28,
+    "training_time_sec": 2.2747,
+    "mae": 2.2021,
+    "rmse": 4.6491,
+    "wmape": 0.5566,
+    "rmsse": 0.7845,
+    "strengths": "Smooths daily noise and reduces variance on intermittent items.",
+    "weaknesses": "Lags behind sudden demand changes and ignores calendar events."
+  },
+  {
+    "model_name": "RandomForest",
+    "forecast_horizon_days": 7,
+    "training_time_sec": 60.27,
+    "mae": 1.9611,
+    "rmse": 3.8256,
+    "wmape": 0.5236,
+    "rmsse": 0.6926,
+    "strengths": "Handles non-linear interactions and requires minimal scaling.",
+    "weaknesses": "Larger serialized size and slower inference than gradient boosting."
+  },
+  {
+    "model_name": "RandomForest",
+    "forecast_horizon_days": 14,
+    "training_time_sec": 60.27,
+    "mae": 2.0911,
+    "rmse": 4.3081,
+    "wmape": 0.5317,
+    "rmsse": 0.7479,
+    "strengths": "Handles non-linear interactions and requires minimal scaling.",
+    "weaknesses": "Larger serialized size and slower inference than gradient boosting."
+  },
+  {
+    "model_name": "RandomForest",
+    "forecast_horizon_days": 28,
+    "training_time_sec": 60.27,
+    "mae": 2.1305,
+    "rmse": 4.3553,
+    "wmape": 0.5385,
+    "rmsse": 0.7762,
+    "strengths": "Handles non-linear interactions and requires minimal scaling.",
+    "weaknesses": "Larger serialized size and slower inference than gradient boosting."
+  },
+  {
+    "model_name": "XGBoost",
+    "forecast_horizon_days": 7,
+    "training_time_sec": 13.68,
+    "mae": 1.931,
+    "rmse": 3.8092,
+    "wmape": 0.5155,
+    "rmsse": 0.6852,
+    "strengths": "High accuracy on tabular lag/calendar features, fast histogram training.",
+    "weaknesses": "Sensitive to hyperparameters and requires careful lag construction."
+  },
+  {
+    "model_name": "XGBoost",
+    "forecast_horizon_days": 14,
+    "training_time_sec": 13.68,
+    "mae": 2.0548,
+    "rmse": 4.2554,
+    "wmape": 0.5225,
+    "rmsse": 0.7422,
+    "strengths": "High accuracy on tabular lag/calendar features, fast histogram training.",
+    "weaknesses": "Sensitive to hyperparameters and requires careful lag construction."
+  },
+  {
+    "model_name": "XGBoost",
+    "forecast_horizon_days": 28,
+    "training_time_sec": 13.68,
+    "mae": 2.0918,
+    "rmse": 4.3231,
+    "wmape": 0.5288,
+    "rmsse": 0.7737,
+    "strengths": "High accuracy on tabular lag/calendar features, fast histogram training.",
+    "weaknesses": "Sensitive to hyperparameters and requires careful lag construction."
+  }
+]

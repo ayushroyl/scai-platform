@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "max_series_trained": 2940,
+  "train_day_range": [
+    1550,
+    1913
+  ],
+  "val_day_range": [
+    1914,
+    1941
+  ],
+  "val_horizon_days": 28,
+  "train_rows": 1068854,
+  "val_rows": 82320
+}

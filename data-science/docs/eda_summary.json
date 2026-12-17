@@ -1,0 +1,32 @@
+{
+  "charts": [
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_01_daily_sales_trend.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_02_weekly_patterns.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_03_monthly_seasonal_patterns.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_04_sales_by_category.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_05_sales_by_store.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_06_top_selling_products.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_07_zero_sales_frequency.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_08_price_vs_sales.png",
+    "C:\\Users\\abhis\\OneDrive\\docfiles\\hackathon-RVCE\\scai-platform\\data-science\\docs\\figures\\eda_09_holiday_event_effects.png"
+  ],
+  "daily_sales_min": 11,
+  "daily_sales_max": 59921,
+  "daily_sales_mean": 34480.77,
+  "top_weekday": "Saturday",
+  "peak_month": 8,
+  "category_totals": {
+    "FOODS": 45922427,
+    "HOUSEHOLD": 14764090,
+    "HOBBIES": 6240656
+  },
+  "top_store": "CA_3",
+  "lowest_store": "CA_4",
+  "top_item": "FOODS_3_090",
+  "top_item_units": 1017916,
+  "median_series_zero_rate": 0.7331,
+  "avg_sales_regular_day": 34609.34,
+  "avg_sales_event_day": 33029.91,
+  "avg_store_sales_non_snap": 3309.41,
+  "avg_store_sales_snap": 3729.96
+}

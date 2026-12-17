@@ -1,0 +1,226 @@
+{
+  "is_synthetic_routing_data": true,
+  "enforce_time_windows": true,
+  "baseline": {
+    "method": "BasicSequentialBaseline",
+    "vehicles_used": 4,
+    "total_distance_km": 784.79,
+    "total_route_cost": 1611.86,
+    "routes": [
+      [
+        "DEPOT_0",
+        "CUST_01",
+        "CUST_02",
+        "CUST_03",
+        "CUST_04",
+        "DEPOT_0"
+      ],
+      [
+        "DEPOT_0",
+        "CUST_05",
+        "CUST_06",
+        "CUST_07",
+        "CUST_08",
+        "DEPOT_0"
+      ],
+      [
+        "DEPOT_0",
+        "CUST_09",
+        "CUST_10",
+        "CUST_11",
+        "CUST_12",
+        "CUST_13",
+        "DEPOT_0"
+      ],
+      [
+        "DEPOT_0",
+        "CUST_14",
+        "CUST_15",
+        "DEPOT_0"
+      ]
+    ]
+  },
+  "optimised": {
+    "method": "Google_OR_Tools_VRP",
+    "vehicles_used": 4,
+    "total_distance_km": 436.89,
+    "total_route_cost": 968.24,
+    "routes": [
+      {
+        "vehicle_id": "VEH_1",
+        "stops": [
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 13
+          },
+          {
+            "node_id": "CUST_05",
+            "location_name": "Retail Store / Hub 05",
+            "demand_units": 29.0,
+            "arrival_time_min": 118
+          },
+          {
+            "node_id": "CUST_14",
+            "location_name": "Retail Store / Hub 14",
+            "demand_units": 18.0,
+            "arrival_time_min": 199
+          },
+          {
+            "node_id": "CUST_11",
+            "location_name": "Retail Store / Hub 11",
+            "demand_units": 26.0,
+            "arrival_time_min": 245
+          },
+          {
+            "node_id": "CUST_15",
+            "location_name": "Retail Store / Hub 15",
+            "demand_units": 10.0,
+            "arrival_time_min": 267
+          },
+          {
+            "node_id": "CUST_08",
+            "location_name": "Retail Store / Hub 08",
+            "demand_units": 27.0,
+            "arrival_time_min": 312
+          },
+          {
+            "node_id": "CUST_10",
+            "location_name": "Retail Store / Hub 10",
+            "demand_units": 12.0,
+            "arrival_time_min": 345
+          },
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 386
+          }
+        ],
+        "total_distance_km": 122.37,
+        "total_load_units": 122.0,
+        "route_cost": 266.38
+      },
+      {
+        "vehicle_id": "VEH_2",
+        "stops": [
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 0
+          },
+          {
+            "node_id": "CUST_07",
+            "location_name": "Retail Store / Hub 07",
+            "demand_units": 41.0,
+            "arrival_time_min": 123
+          },
+          {
+            "node_id": "CUST_02",
+            "location_name": "Retail Store / Hub 02",
+            "demand_units": 35.0,
+            "arrival_time_min": 176
+          },
+          {
+            "node_id": "CUST_09",
+            "location_name": "Retail Store / Hub 09",
+            "demand_units": 36.0,
+            "arrival_time_min": 224
+          },
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 291
+          }
+        ],
+        "total_distance_km": 132.05,
+        "total_load_units": 112.0,
+        "route_cost": 284.29
+      },
+      {
+        "vehicle_id": "VEH_3",
+        "stops": [
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 0
+          },
+          {
+            "node_id": "CUST_12",
+            "location_name": "Retail Store / Hub 12",
+            "demand_units": 15.0,
+            "arrival_time_min": 77
+          },
+          {
+            "node_id": "CUST_01",
+            "location_name": "Retail Store / Hub 01",
+            "demand_units": 40.0,
+            "arrival_time_min": 120
+          },
+          {
+            "node_id": "CUST_04",
+            "location_name": "Retail Store / Hub 04",
+            "demand_units": 24.0,
+            "arrival_time_min": 165
+          },
+          {
+            "node_id": "CUST_06",
+            "location_name": "Retail Store / Hub 06",
+            "demand_units": 15.0,
+            "arrival_time_min": 190
+          },
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 252
+          }
+        ],
+        "total_distance_km": 96.61,
+        "total_load_units": 94.0,
+        "route_cost": 218.73
+      },
+      {
+        "vehicle_id": "VEH_4",
+        "stops": [
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 72
+          },
+          {
+            "node_id": "CUST_03",
+            "location_name": "Retail Store / Hub 03",
+            "demand_units": 25.0,
+            "arrival_time_min": 206
+          },
+          {
+            "node_id": "CUST_13",
+            "location_name": "Retail Store / Hub 13",
+            "demand_units": 39.0,
+            "arrival_time_min": 243
+          },
+          {
+            "node_id": "DEPOT_0",
+            "location_name": "Central Regional Warehouse",
+            "demand_units": 0.0,
+            "arrival_time_min": 291
+          }
+        ],
+        "total_distance_km": 85.86,
+        "total_load_units": 64.0,
+        "route_cost": 198.84
+      }
+    ]
+  },
+  "savings": {
+    "distance_saved_km": 347.9,
+    "distance_reduction_pct": 44.33,
+    "cost_saved": 643.62
+  }
+}
