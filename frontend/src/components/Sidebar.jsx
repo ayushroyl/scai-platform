@@ -1,31 +1,52 @@
 import {
   Activity,
   AlertTriangle,
+  Bell,
   Bot,
   Boxes,
+  Building2,
   CheckCircle2,
+  ClipboardCheck,
+  FlaskConical,
   LayoutDashboard,
   LineChart,
+  Package,
+  RefreshCw,
   Settings,
+  ShoppingCart,
+  Store,
   Truck,
   Users,
   X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Executive Overview', icon: LayoutDashboard },
-  { to: '/shipments', label: 'Shipments', icon: Truck },
-  { to: '/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/suppliers', label: 'Suppliers', icon: Users },
-  { to: '/agents', label: 'AI Agents', icon: Bot },
-  { to: '/disruptions', label: 'Disruptions', icon: AlertTriangle },
-  { to: '/recommendations', label: 'AI Approvals', icon: CheckCircle2 },
-  { to: '/analytics', label: 'ML & Simulator', icon: LineChart },
-  { to: '/settings', label: 'Settings', icon: Settings },
+const ALL_NAV_ITEMS = [
+  { to: '/dashboard', label: 'Executive Overview', icon: LayoutDashboard, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/customer', label: 'Customer Portal', icon: Package, roles: ['customer'] },
+  { to: '/distributor-portal', label: 'Distributor Portal', icon: Store, roles: ['distributor'] },
+  { to: '/driver-portal', label: 'Driver Portal', icon: Truck, roles: ['driver'] },
+  { to: '/shipments', label: 'Shipments', icon: Truck, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/reconciliation', label: 'Reconciliation', icon: ClipboardCheck, roles: ['admin', 'operator'] },
+  { to: '/orders', label: 'Orders', icon: ShoppingCart, roles: ['admin', 'operator'] },
+  { to: '/distributors', label: 'Distributors', icon: Building2, roles: ['admin', 'operator'] },
+  { to: '/inventory', label: 'Inventory', icon: Boxes, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/replenishment', label: 'Replenishment', icon: RefreshCw, roles: ['admin', 'operator'] },
+  { to: '/suppliers', label: 'Suppliers', icon: Users, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/agents', label: 'AI Agents', icon: Bot, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/disruptions', label: 'Disruptions', icon: AlertTriangle, roles: ['admin', 'operator'] },
+  { to: '/notifications', label: 'Notifications', icon: Bell, roles: ['admin', 'operator', 'driver', 'distributor', 'customer', 'viewer'] },
+  { to: '/recommendations', label: 'AI Approvals', icon: CheckCircle2, roles: ['admin', 'operator'] },
+  { to: '/analytics', label: 'ML & Simulator', icon: LineChart, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/simulator', label: 'What-If Simulator', icon: FlaskConical, roles: ['admin', 'operator', 'viewer'] },
+  { to: '/settings', label: 'Settings', icon: Settings, roles: ['admin', 'operator', 'driver', 'distributor', 'customer'] },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
+  const { user } = useAuth();
+  const role = user?.role || 'viewer';
+  const NAV_ITEMS = ALL_NAV_ITEMS.filter((item) => item.roles.includes(role));
   return (
     <>
       {isOpen && (

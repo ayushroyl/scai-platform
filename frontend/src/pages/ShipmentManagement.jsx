@@ -2,21 +2,28 @@ import { AlertTriangle, Eye, MapPin, Plus, Search, Truck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import DataTable from '../components/DataTable';
 import Header from '../components/Header';
+import LiveTrackingPanel from '../components/LiveTrackingPanel';
 import Loading from '../components/Loading';
 import Modal from '../components/Modal';
 import ShipmentMap from '../components/ShipmentMap';
 import StatusBadge from '../components/StatusBadge';
+import { useAuth } from '../context/AuthContext';
 import { KARNATAKA_CITIES } from '../services/osmService';
 import {
+  assignShipmentDriver,
   createShipment,
   getShipments,
+  listDrivers,
   updateShipmentStatus,
 } from '../services/shipmentService';
 
 const STATUS_OPTIONS = ['All', 'Pending', 'In Transit', 'Delivered', 'Delayed'];
 
 export default function ShipmentManagement() {
+  const { user } = useAuth();
+  const canAssignDriver = user?.role === 'admin' || user?.role === 'operator';
   const [shipments, setShipments] = useState([]);
+  const [drivers, setDrivers] = useState([]);
   const [isMock, setIsMock] = useState(true);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -47,7 +54,26 @@ export default function ShipmentManagement() {
 
   useEffect(() => {
     loadShipments();
-  }, [loadShipments]);
+    if (canAssignDriver) {
+      listDrivers().then(setDrivers).catch(() => setDrivers([]));
+    }
+  }, [loadShipments, canAssignDriver]);
+
+  async function handleAssignDriver(trackingId, driverIdValue) {
+    const driverId = driverIdValue ? Number(driverIdValue) : null;
+    try {
+      const updated = await assignShipmentDriver(trackingId, driverId);
+      setShipments((prev) => prev.map((s) => (s.id === trackingId ? { ...s, ...updated } : s)));
+      if (selectedShipment?.id === trackingId) {
+        setSelectedShipment((prev) => ({ ...prev, ...updated }));
+      }
+      if (mapShipment?.id === trackingId) {
+        setMapShipment((prev) => ({ ...prev, ...updated }));
+      }
+    } catch {
+      // Ignore if unauthorized or mock mode
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -183,7 +209,7 @@ export default function ShipmentManagement() {
     <div>
       <Header
         title="Shipment Management"
-        subtitle="Track active freight routes, delay indicators, and update shipment statuses."
+        subtitle="Operator view: set warehouse origin hubs, dispatch corridors (e.g. Bengaluru → Mangaluru), and update transit status. Customers track delivery stages on their portal."
         isMock={isMock}
         actions={
           <button
@@ -253,6 +279,15 @@ export default function ShipmentManagement() {
             }}
             emptyMessage="No shipments match your current search or filter."
           />
+          {(mapShipment || filtered[0]) && (
+            <div className="mt-6">
+              <LiveTrackingPanel
+                shipment={mapShipment || filtered[0]}
+                canShareGps
+                onShipmentUpdated={loadShipments}
+              />
+            </div>
+          )}
         </>
       )}
 
@@ -320,6 +355,24 @@ export default function ShipmentManagement() {
                 />
               </div>
             </div>
+
+            {canAssignDriver && (
+              <div className="flex items-center justify-between pt-2 border-t border-slate-800 gap-3">
+                <span className="text-xs text-slate-400">Assigned Driver:</span>
+                <select
+                  value={selectedShipment.assigned_driver_id || ''}
+                  onChange={(e) => handleAssignDriver(selectedShipment.id, e.target.value)}
+                  className="rounded-md border border-slate-700 bg-[#081020] px-2.5 py-1 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="">Unassigned</option>
+                  {drivers.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.username} (#{d.id})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="flex items-center justify-between pt-2 border-t border-slate-800">
               <span className="text-xs text-slate-400">Update Status:</span>

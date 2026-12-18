@@ -8,6 +8,7 @@ const inFlightGeocode = new Map();
 // Predefined Karnataka Shipment Cities (accurate geographical coordinates, zero API lookup needed)
 export const KARNATAKA_CITIES = [
   { name: 'Bengaluru', lat: 12.9716, lng: 77.5946, label: 'Bengaluru, Karnataka' },
+  { name: 'Mangaluru', lat: 12.9141, lng: 74.856, label: 'Mangaluru, Karnataka' },
   { name: 'Mysuru', lat: 12.2958, lng: 76.6394, label: 'Mysuru, Karnataka' },
   { name: 'Hubballi', lat: 15.3647, lng: 75.124, label: 'Hubballi, Karnataka' },
   { name: 'Chitradurga', lat: 14.2251, lng: 76.398, label: 'Chitradurga, Karnataka' },
@@ -16,6 +17,12 @@ export const KARNATAKA_CITIES = [
   { name: 'Kundapura', lat: 13.6316, lng: 74.69, label: 'Kundapura, Karnataka' },
   { name: 'Challakere', lat: 14.3122, lng: 76.6512, label: 'Challakere, Karnataka' },
 ];
+
+/** Default operator dispatch hub (warehouse departure). */
+export const OPERATOR_ORIGIN_HUB = KARNATAKA_CITIES[0];
+
+/** Common customer delivery default for Karnataka coastal demos. */
+export const DEFAULT_CUSTOMER_DESTINATION = KARNATAKA_CITIES[1];
 
 // Known major logistics hubs pre-seeded only for instant zero-request display
 // on exact city labels, while any new/custom address queries Nominatim live.
@@ -32,6 +39,8 @@ const KNOWN_HUB_COORDS = {
       { lat: c.lat, lng: c.lng, label: c.label },
     ])
   ),
+  mangalore: { lat: 12.9141, lng: 74.856, label: 'Mangaluru, Karnataka' },
+  'mangalore, karnataka': { lat: 12.9141, lng: 74.856, label: 'Mangaluru, Karnataka' },
   'shenzhen, cn': { lat: 22.5431, lng: 114.0579, label: 'Shenzhen, Guangdong, China' },
   'los angeles, us': { lat: 34.0522, lng: -118.2437, label: 'Los Angeles, CA, USA' },
   'honolulu, hi, us': { lat: 21.3069, lng: -157.8583, label: 'Honolulu, HI, USA' },

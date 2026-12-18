@@ -1,0 +1,50 @@
+[
+  {
+    "feature": "num__Days for shipment (scheduled)",
+    "importance": 0.26839
+  },
+  {
+    "feature": "cat__Shipping Mode_Standard Class",
+    "importance": 0.23131
+  },
+  {
+    "feature": "cat__Shipping Mode_First Class",
+    "importance": 0.19801
+  },
+  {
+    "feature": "cat__Shipping Mode_Second Class",
+    "importance": 0.08228
+  },
+  {
+    "feature": "num__order_hour",
+    "importance": 0.077
+  },
+  {
+    "feature": "cat__Shipping Mode_Same Day",
+    "importance": 0.04151
+  },
+  {
+    "feature": "num__Latitude",
+    "importance": 0.01719
+  },
+  {
+    "feature": "num__Longitude",
+    "importance": 0.01666
+  },
+  {
+    "feature": "num__order_month",
+    "importance": 0.00701
+  },
+  {
+    "feature": "num__order_dayofweek",
+    "importance": 0.0066
+  },
+  {
+    "feature": "num__Order Item Discount Rate",
+    "importance": 0.00629
+  },
+  {
+    "feature": "num__Sales",
+    "importance": 0.00501
+  }
+]

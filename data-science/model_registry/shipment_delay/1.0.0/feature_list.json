@@ -1,0 +1,24 @@
+{
+  "numeric_features": [
+    "Days for shipment (scheduled)",
+    "Order Item Quantity",
+    "Order Item Product Price",
+    "Order Item Discount Rate",
+    "Sales",
+    "Latitude",
+    "Longitude",
+    "order_dayofweek",
+    "order_month",
+    "order_hour",
+    "is_weekend"
+  ],
+  "categorical_features": [
+    "Shipping Mode",
+    "Type",
+    "Market",
+    "Order Region",
+    "Customer Segment",
+    "Department Name",
+    "Category Name"
+  ]
+}

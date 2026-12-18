@@ -11,7 +11,7 @@ os.environ['JWT_SECRET'] = 'test-only-secret-not-for-use-in-deployment-1234'
 from fastapi.testclient import TestClient
 from app.db.database import Base, engine, SessionLocal
 from app.core.security import hasher
-from app.models import User
+from app.models import User, Warehouse
 from app.main import app
 import jwt
 
@@ -19,9 +19,20 @@ import jwt
 def test_cp1():
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
+        wh = Warehouse(code='WH-CP1', name='Warehouse A', location='Warehouse A')
+        db.add(wh)
+        db.flush()
         for name, role in [('operator','operator'),('viewer','viewer'),('admin','admin')]:
-            db.add(User(username=name, role=role, password_hash=hasher.hash('TestPassword123!')))
+            db.add(
+                User(
+                    username=name,
+                    role=role,
+                    password_hash=hasher.hash('TestPassword123!'),
+                    assigned_warehouse_id=wh.id if role in ('operator', 'viewer') else None,
+                )
+            )
         db.commit()
+        wh_id = wh.id
     with TestClient(app) as c:
         assert c.get('/api/health').status_code == 200
         assert c.get('/api/shipments').status_code == 401
@@ -38,7 +49,7 @@ def test_cp1():
         now = datetime.now(timezone.utc)
         expired = jwt.encode({'sub':'1','iat':now-timedelta(hours=2),'exp':now-timedelta(hours=1)},os.environ['JWT_SECRET'],algorithm='HS256')
         assert c.get('/api/shipments',headers={'Authorization':'Bearer '+expired}).status_code == 401
-        payload = {'product_name':'A4 paper','quantity':500,'origin':'Warehouse A','destination':'Warehouse B'}
+        payload = {'product_name':'A4 paper','quantity':500,'origin':'Warehouse A','destination':'Warehouse B','origin_warehouse_id':wh_id}
         assert c.post('/api/shipments',json=payload,headers=viewer).status_code == 403
         assert c.post('/api/shipments',json={**payload,'quantity':0},headers=headers).status_code == 422
         with c.websocket_connect('/ws/shipments') as ws:

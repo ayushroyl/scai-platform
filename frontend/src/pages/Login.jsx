@@ -29,7 +29,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login({ email: email.trim(), password });
-      navigate('/dashboard');
+      navigate('/');
     } catch (err) {
       setError(err.message || 'Unable to sign in. Please verify your credentials.');
     } finally {

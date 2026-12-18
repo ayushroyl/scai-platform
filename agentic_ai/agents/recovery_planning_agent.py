@@ -31,6 +31,16 @@ class RecoveryPlanningAgent(BaseAgent):
             if isinstance(v, dict)
         )
 
+        rep_analysis = task.payload.get("replenishment_analysis")
+        if isinstance(rep_analysis, dict):
+            rec_qty = rep_analysis.get("recommended_qty", 0)
+            lt = rep_analysis.get("estimated_lead_time_days", "N/A")
+            backup_opts = rep_analysis.get("backup_distributor_options") or []
+            findings.append(
+                f"Replenishment vs Backup comparison: standard PO={rec_qty}u (LT {lt}d) vs "
+                f"{len(backup_opts)} active backup distributor option(s)."
+            )
+
         return AgentResponse(
             agent_name=self.agent_name,
             status="success",

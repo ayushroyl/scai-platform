@@ -1,6 +1,7 @@
-import { Activity, AlertTriangle, Play, Route, Sparkles, TrendingUp } from 'lucide-react';
+import { Activity, AlertTriangle, Play, Route, ShieldAlert, Sparkles, TrendingUp } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import Header from '../components/Header';
+import MLLifecyclePanel from '../components/MLLifecyclePanel';
 import StatusBadge from '../components/StatusBadge';
 import {
   getWorkflows,
@@ -9,9 +10,11 @@ import {
   runShipmentDelayCheck,
   submitDisruptionEvent,
 } from '../services/analyticsService';
+import { getRiskOverview } from '../services/simulationService';
 import { subscribeRealtimeEvents } from '../services/websocketService';
 
 export default function PredictiveAnalytics() {
+  const [riskOverview, setRiskOverview] = useState(null);
   const [demandResult, setDemandResult] = useState(null);
   const [delayResult, setDelayResult] = useState(null);
   const [routeResult, setRouteResult] = useState(null);
@@ -26,9 +29,13 @@ export default function PredictiveAnalytics() {
   const [horizonDays, setHorizonDays] = useState(7);
 
   const loadWorkflows = useCallback(async () => {
-    const res = await getWorkflows();
+    const [res, risk] = await Promise.all([
+      getWorkflows(),
+      getRiskOverview().catch(() => null),
+    ]);
     setWorkflows(Array.isArray(res.data) ? res.data : []);
     setIsMock(res.isMock);
+    if (risk) setRiskOverview(risk);
   }, []);
 
   useEffect(() => {
@@ -137,6 +144,53 @@ export default function PredictiveAnalytics() {
         <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {riskOverview && (
+        <div className="scai-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+              <ShieldAlert className="h-4 w-4 text-amber-400" />
+              Predictive Risk Intelligence (Operational + ML)
+            </h2>
+            <span className="text-[11px] text-slate-400">
+              Assessed: {new Date(riskOverview.assessment_timestamp).toLocaleString()}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
+            <div className="rounded-lg border border-slate-800 bg-[#081020] p-3">
+              <p className="text-slate-400">High-Risk Shipments</p>
+              <p className="text-lg font-bold text-rose-300">{riskOverview.summary?.high_risk_shipments ?? 0}</p>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#081020] p-3">
+              <p className="text-slate-400">Stockout Warnings</p>
+              <p className="text-lg font-bold text-amber-300">{riskOverview.summary?.stockout_warnings ?? 0}</p>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#081020] p-3">
+              <p className="text-slate-400">Orders at Risk</p>
+              <p className="text-lg font-bold text-blue-300">{riskOverview.summary?.orders_at_risk ?? 0}</p>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-[#081020] p-3">
+              <p className="text-slate-400">Partners Low Data</p>
+              <p className="text-lg font-bold text-slate-200">{riskOverview.summary?.distributors_low_data ?? 0}</p>
+            </div>
+          </div>
+          {riskOverview.shipments?.length > 0 && (
+            <div className="space-y-1.5 text-xs">
+              <p className="font-semibold text-slate-300">Top Shipment Risk Assessments</p>
+              {riskOverview.shipments.slice(0, 4).map((s) => (
+                <div key={s.entity_id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-800 bg-[#081020] px-3 py-2">
+                  <div>
+                    <span className="font-mono font-semibold text-white">{s.entity_id}</span>{' '}
+                    <span className="text-slate-400">· Score {s.risk_score}/100 · Model {s.model_version}</span>
+                    <p className="text-[11px] text-slate-400">{s.contributing_factors?.slice(0, 2).join(' · ')}</p>
+                  </div>
+                  <StatusBadge status={s.risk_category} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -265,6 +319,8 @@ export default function PredictiveAnalytics() {
           </div>
         )}
       </div>
+
+      <MLLifecyclePanel />
     </div>
   );
 }

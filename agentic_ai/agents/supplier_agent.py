@@ -16,6 +16,42 @@ class SupplierAgent(BaseAgent):
 
     def _execute(self, task: AgentTask) -> AgentResponse:
         p = task.payload
+        partner_distributors = p.get("partner_distributors")
+        if isinstance(partner_distributors, list) and partner_distributors:
+            active_partners = [
+                d for d in partner_distributors if d.get("partnership_status") == "ACTIVE"
+            ]
+            unverified = [
+                d for d in partner_distributors if not d.get("last_verified_at")
+            ]
+            findings = [
+                f"Evaluated {len(partner_distributors)} operational partner distributor(s) "
+                f"(distinct from historical Olist benchmark sellers): {len(active_partners)} ACTIVE, "
+                f"{len(unverified)} unverified."
+            ]
+            recs = [
+                "Prioritise verified ACTIVE partner distributors with reliability >= 0.85 for backup sourcing."
+            ]
+            return AgentResponse(
+                agent_name=self.agent_name,
+                status="success",
+                event_id=task.event_id,
+                risk_level="medium" if len(active_partners) < len(partner_distributors) else "low",
+                findings=findings,
+                recommendations=recs,
+                evidence=[{"operational_partner_distributors": partner_distributors}],
+                structured_data={
+                    "ok": True,
+                    "active_count": len(active_partners),
+                    "unverified_count": len(unverified),
+                    "operational_partners_evaluated": True,
+                },
+                data_quality=DataQualityInfo(
+                    historical_data_used=False,
+                    notes=["Operational partner distributor registry evaluated separately from Olist sellers."],
+                ),
+            )
+
         supplier_id = p.get("supplier_id")
         if not supplier_id:
             top_risk = self._supplier.get_top_risk_suppliers(limit=3, min_orders=10)

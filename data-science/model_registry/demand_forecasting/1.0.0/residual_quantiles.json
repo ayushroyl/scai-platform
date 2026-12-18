@@ -1,0 +1,5 @@
+{
+  "q10": -2.7455,
+  "q90": 3.259,
+  "method": "empirical_validation_residual_quantiles_80pct"
+}

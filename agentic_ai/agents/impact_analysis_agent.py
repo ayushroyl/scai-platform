@@ -27,6 +27,11 @@ class ImpactAnalysisAgent(BaseAgent):
             f"and {len(report.affected_suppliers)} supplier(s).",
             *report.cascading_risks,
         ]
+        shortage_qty = task.payload.get("order_shortage_qty")
+        if isinstance(shortage_qty, (int, float)) and shortage_qty > 0:
+            findings.append(
+                f"Unfulfilled order demand detected: {int(shortage_qty)} units require downstream replenishment or backup sourcing."
+            )
 
         return AgentResponse(
             agent_name=self.agent_name,

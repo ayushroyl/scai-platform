@@ -46,9 +46,115 @@ def writer(user: User = Depends(current_user)):
         raise HTTPException(403, 'Insufficient permissions')
     return user
 
-def websocket_identity(token):
+
+VALID_ROLES: frozenset[str] = frozenset({
+    'admin',
+    'operator',
+    'driver',
+    'distributor',
+    'customer',
+    'viewer',
+})
+
+ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
+    'admin': frozenset({
+        'user.manage',
+        'system.configure',
+        'shipment.view_all',
+        'shipment.view_assigned',
+        'shipment.assign_driver',
+        'shipment.update_status',
+        'shipment.share_location',
+        'shipment.report_disruption',
+        'inventory.manage',
+        'distributor.inventory.manage',
+        'distributor.request.accept',
+        'order.manage',
+        'order.create',
+        'order.view_own',
+        'reconciliation.manage',
+        'replenishment.manage',
+        'recovery.create',
+        'recovery.approve',
+        'model.view',
+        'model.promote',
+        'model.rollback',
+        'notification.view',
+    }),
+    'operator': frozenset({
+        'shipment.view_all',
+        'shipment.view_assigned',
+        'shipment.assign_driver',
+        'shipment.update_status',
+        'shipment.share_location',
+        'shipment.report_disruption',
+        'inventory.manage',
+        'distributor.inventory.manage',
+        'order.manage',
+        'reconciliation.manage',
+        'replenishment.manage',
+        'recovery.create',
+        'recovery.approve',
+        'model.view',
+        'notification.view',
+    }),
+    'driver': frozenset({
+        'shipment.view_assigned',
+        'shipment.update_status',
+        'shipment.share_location',
+        'shipment.report_disruption',
+        'notification.view',
+    }),
+    'distributor': frozenset({
+        'distributor.inventory.manage',
+        'distributor.request.accept',
+        'shipment.view_assigned',
+        'shipment.update_status',
+        'notification.view',
+    }),
+    'customer': frozenset({
+        'order.create',
+        'order.view_own',
+        'shipment.view_assigned',
+        'notification.view',
+    }),
+    'viewer': frozenset({
+        'shipment.view_all',
+        'model.view',
+        'notification.view',
+    }),
+}
+
+
+def has_permission(user: User, permission: str) -> bool:
+    return permission in ROLE_PERMISSIONS.get(user.role, frozenset())
+
+
+def require_permission(permission: str):
+    def _dependency(user: User = Depends(current_user)) -> User:
+        if not has_permission(user, permission):
+            raise HTTPException(
+                403, f"Insufficient permissions: missing '{permission}'"
+            )
+        return user
+
+    return _dependency
+
+
+def admin_only(user: User = Depends(current_user)) -> User:
+    if user.role != 'admin':
+        raise HTTPException(403, 'Administrator privileges required')
+    return user
+
+def websocket_user_context(token: str) -> tuple[int, str, float, int | None]:
     user_id, expires = decode_token(token)
     with SessionLocal() as db:
-        if not db.get(User, user_id):
+        user = db.get(User, user_id)
+        if not user:
             raise unauthorized()
+        return user.id, user.role, expires, user.assigned_warehouse_id
+
+
+def websocket_identity(token):
+    _, _, expires, _ = websocket_user_context(token)
     return expires

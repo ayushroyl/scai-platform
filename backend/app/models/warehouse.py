@@ -1,4 +1,4 @@
-from sqlalchemy import String
+from sqlalchemy import String, Float
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.database import Base
 
@@ -14,3 +14,7 @@ class Warehouse(Base):
     name: Mapped[str] = mapped_column(String(150))
 
     location: Mapped[str] = mapped_column(String(200))
+
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)

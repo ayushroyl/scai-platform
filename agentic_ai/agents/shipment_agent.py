@@ -44,6 +44,39 @@ class ShipmentAgent(BaseAgent):
             f"Shipment {shipment_id} delay probability: {prob:.1%} "
             f"(estimated delay: {days:.2f} days, risk: {risk.upper()}).",
         ]
+        calamity_type = p.get("disruption_type")
+        if calamity_type:
+            ver_status = p.get("verification_status", "REPORTED")
+            findings.append(
+                f"Calamity/disruption event '{calamity_type}' linked (verification={ver_status})."
+            )
+            if ver_status == "CONFIRMED":
+                escalate = True
+        recon = p.get("reconciliation") or p.get("receipt_discrepancy")
+        recon_evidence: dict[str, Any] | None = None
+        if isinstance(recon, dict):
+            missing_qty = int(recon.get("missing_qty") or 0)
+            damaged_qty = int(
+                recon.get("damaged_received_qty")
+                or recon.get("total_damaged_received")
+                or 0
+            )
+            inv_status = str(recon.get("investigation_status") or "NONE")
+            if missing_qty > 0 or damaged_qty > 0 or inv_status in {
+                "DISCREPANCY_DETECTED",
+                "UNDER_INVESTIGATION",
+            }:
+                findings.append(
+                    f"Goods receipt discrepancy detected: missing={missing_qty}, "
+                    f"damaged={damaged_qty} (status={inv_status})."
+                )
+                escalate = True
+                recon_evidence = {
+                    "source": "ShipmentReconciliation",
+                    "missing_qty": missing_qty,
+                    "damaged_received_qty": damaged_qty,
+                    "investigation_status": inv_status,
+                }
         if pred.get("top_risk_factors"):
             findings.append(f"Top model drivers: {', '.join(pred['top_risk_factors'][:3])}.")
 
@@ -65,6 +98,8 @@ class ShipmentAgent(BaseAgent):
                 "dependent_orders": p.get("dependent_order_ids", []),
             }
         ]
+        if recon_evidence is not None:
+            evidence.append(recon_evidence)
 
         # Optional anomaly score if real shipping duration is already reported
         if p.get("Days for shipping (real)") is not None:
@@ -97,6 +132,7 @@ class ShipmentAgent(BaseAgent):
                 "escalated": escalate,
                 "request_inventory_check": escalate,
                 "request_distribution_check": escalate,
+                "reconciliation_context": recon if isinstance(recon, dict) else None,
             },
             data_quality=DataQualityInfo(
                 synthetic_data_used=False,

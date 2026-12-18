@@ -36,6 +36,38 @@ class DistributionAgent(BaseAgent):
             "to recover transit slack."
         ]
 
+        order_shortages = p.get("order_shortages") or p.get("unfulfilled_items") or []
+        if order_shortages:
+            total_shortage = sum(int(item.get("shortage_qty", 0)) for item in order_shortages if isinstance(item, dict))
+            findings.append(
+                f"Order shortage handover prepared for {len(order_shortages)} line item(s) "
+                f"({total_shortage} units awaiting Phase 4 backup distributor sourcing)."
+            )
+
+        backup_discovery = p.get("backup_discovery")
+        if isinstance(backup_discovery, dict):
+            plan = backup_discovery.get("recommended_plan") or []
+            total_fulfillable = backup_discovery.get("total_fulfillable_qty", 0)
+            req_qty = backup_discovery.get("required_qty", 0)
+            findings.append(
+                f"Backup distributor discovery: {total_fulfillable}/{req_qty} units fulfillable "
+                f"across {len(plan)} active partner distributor(s)."
+            )
+            if plan:
+                top_names = ", ".join(
+                    f"{c.get('distributor_name')} ({c.get('recommended_fulfill_qty')}u)"
+                    for c in plan[:3]
+                )
+                recommendations.append(
+                    f"Propose backup sourcing via ranked partners: {top_names} (subject to operator approval)."
+                )
+
+        structured_out = dict(res)
+        if order_shortages:
+            structured_out["order_shortage_handover"] = order_shortages
+        if isinstance(backup_discovery, dict):
+            structured_out["backup_sourcing"] = backup_discovery
+
         return AgentResponse(
             agent_name=self.agent_name,
             status="success",
@@ -52,7 +84,7 @@ class DistributionAgent(BaseAgent):
                     "cost_saved": sav["cost_saved"],
                 }
             ],
-            structured_data=res,
+            structured_data=structured_out,
             data_quality=DataQualityInfo(
                 synthetic_data_used=res["synthetic_data_used"],
                 historical_data_used=False,

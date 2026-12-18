@@ -1,0 +1,1 @@
+{"model_name": "XGBoost", "model_version": "cand-20261217223138-a5d1", "metrics_28d": {"mae": 2.4744, "rmse": 6.605, "wmape": 0.5196, "rmsse": 0.3412}}

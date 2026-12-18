@@ -58,6 +58,43 @@ class InventoryAgent(BaseAgent):
         else:
             recommendations.append("Inventory coverage is adequate above reorder point.")
 
+        order_id = p.get("order_id")
+        reserved_qty = p.get("reserved_qty")
+        order_shortage_qty = p.get("order_shortage_qty")
+        allocations = p.get("allocations")
+
+        if order_id is not None or order_shortage_qty is not None:
+            findings.append(
+                f"Order allocation context (order_id={order_id}): reserved={reserved_qty or 0}, "
+                f"unfulfilled shortage={order_shortage_qty or 0}."
+            )
+            if isinstance(order_shortage_qty, (int, float)) and order_shortage_qty > 0:
+                recommendations.append(
+                    f"Expose order shortage of {int(order_shortage_qty)} units to replenishment and Phase 4 backup sourcing."
+                )
+                if risk_level == "low":
+                    risk_level = "medium"
+
+        structured_out = dict(res)
+        if order_id is not None or allocations is not None or order_shortage_qty is not None:
+            structured_out["order_allocation"] = {
+                "order_id": order_id,
+                "reserved_qty": reserved_qty,
+                "order_shortage_qty": order_shortage_qty,
+                "allocations": allocations or [],
+            }
+
+        rep_analysis = p.get("replenishment_analysis")
+        if isinstance(rep_analysis, dict):
+            findings.append(
+                f"Replenishment check: available={rep_analysis.get('available_qty')}, "
+                f"eligible_incoming={rep_analysis.get('eligible_incoming_qty')}, "
+                f"ROP={rep_analysis.get('reorder_point')}, "
+                f"recommended_qty={rep_analysis.get('recommended_qty')} "
+                f"(safety_stock_method={rep_analysis.get('safety_stock_method')})."
+            )
+            structured_out["replenishment_analysis"] = rep_analysis
+
         return AgentResponse(
             agent_name=self.agent_name,
             status="success",
@@ -74,7 +111,7 @@ class InventoryAgent(BaseAgent):
                     "stockout_risk_score": res["stockout_risk_score"],
                 }
             ],
-            structured_data=res,
+            structured_data=structured_out,
             data_quality=DataQualityInfo(
                 synthetic_data_used=res["synthetic_data_used"],
                 historical_data_used=True,

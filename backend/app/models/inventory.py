@@ -24,6 +24,26 @@ class Inventory(Base):
             name="ck_available_stock"
         ),
         CheckConstraint(
+            "on_hand_qty >= 0",
+            name="ck_inventory_on_hand"
+        ),
+        CheckConstraint(
+            "reserved_qty >= 0",
+            name="ck_inventory_reserved"
+        ),
+        CheckConstraint(
+            "damaged_qty >= 0",
+            name="ck_inventory_damaged"
+        ),
+        CheckConstraint(
+            "incoming_qty >= 0",
+            name="ck_inventory_incoming"
+        ),
+        CheckConstraint(
+            "reserved_qty + damaged_qty <= on_hand_qty",
+            name="ck_inventory_allocation_bounds"
+        ),
+        CheckConstraint(
             "safety_stock >= 0",
             name="ck_safety_stock"
         ),
@@ -43,8 +63,32 @@ class Inventory(Base):
         ForeignKey("warehouses.id"), index=True
     )
 
+    on_hand_qty: Mapped[int] = mapped_column(
+        Integer, default=0
+    )
+
+    reserved_qty: Mapped[int] = mapped_column(
+        Integer, default=0
+    )
+
+    damaged_qty: Mapped[int] = mapped_column(
+        Integer, default=0
+    )
+
+    incoming_qty: Mapped[int] = mapped_column(
+        Integer, default=0
+    )
+
     available_stock: Mapped[int] = mapped_column(
         Integer, default=0
+    )
+
+    reorder_point: Mapped[int] = mapped_column(
+        Integer, default=50
+    )
+
+    eoq: Mapped[int] = mapped_column(
+        Integer, default=100
     )
 
     safety_stock: Mapped[int] = mapped_column(

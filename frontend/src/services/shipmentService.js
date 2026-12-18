@@ -8,6 +8,7 @@ const BACKEND_TO_UI_STATUS = {
   DISPATCHED: 'In Transit',
   IN_TRANSIT: 'In Transit',
   OUT_FOR_DELIVERY: 'In Transit',
+  ARRIVED: 'In Transit',
   DELIVERED: 'Delivered',
   DELAYED: 'Delayed',
   MISSING: 'Delayed',
@@ -64,13 +65,21 @@ export function normalizeShipment(raw) {
   const lastReportedAt =
     raw.updated_at || raw.lastReportedAt || raw.created_at || null;
 
-  const originCoords = extractCoords(raw, 'origin');
-  const destinationCoords = extractCoords(raw, 'destination');
+  const originCoords =
+    typeof raw.origin_lat === 'number' && typeof raw.origin_lng === 'number'
+      ? { lat: raw.origin_lat, lng: raw.origin_lng }
+      : extractCoords(raw, 'origin');
+  const destinationCoords =
+    typeof raw.destination_lat === 'number' && typeof raw.destination_lng === 'number'
+      ? { lat: raw.destination_lat, lng: raw.destination_lng }
+      : extractCoords(raw, 'destination');
   const currentCoords =
-    extractCoords(raw, 'current') ||
-    (typeof raw.lat === 'number' && typeof raw.lng === 'number'
-      ? { lat: raw.lat, lng: raw.lng }
-      : null);
+    typeof raw.last_gps_lat === 'number' && typeof raw.last_gps_lng === 'number'
+      ? { lat: raw.last_gps_lat, lng: raw.last_gps_lng }
+      : extractCoords(raw, 'current') ||
+        (typeof raw.lat === 'number' && typeof raw.lng === 'number'
+          ? { lat: raw.lat, lng: raw.lng }
+          : null);
 
   return {
     ...raw,
@@ -183,4 +192,69 @@ export async function updateShipmentStatus(id, status, location = null, remarks 
     }
   );
   return { ...res, data: normalizeShipment(res.data) };
+}
+
+export async function updateShipmentLocations(trackingId, payload) {
+  const { data } = await api.patch(
+    `/shipments/${encodeURIComponent(trackingId)}/locations`,
+    payload
+  );
+  return normalizeShipment(data);
+}
+
+export async function startGpsTracking(trackingId) {
+  const { data } = await api.post(
+    `/shipments/${encodeURIComponent(trackingId)}/gps/start`
+  );
+  return normalizeShipment(data);
+}
+
+export async function stopGpsTracking(trackingId) {
+  const { data } = await api.post(
+    `/shipments/${encodeURIComponent(trackingId)}/gps/stop`
+  );
+  return normalizeShipment(data);
+}
+
+export async function pushGpsLocation(trackingId, payload) {
+  const { data } = await api.post(
+    `/shipments/${encodeURIComponent(trackingId)}/gps`,
+    payload
+  );
+  return data;
+}
+
+export async function getGpsHistory(trackingId) {
+  const { data } = await api.get(
+    `/shipments/${encodeURIComponent(trackingId)}/gps/history`
+  );
+  return data;
+}
+
+export async function listDrivers() {
+  const { data } = await api.get('/auth/drivers');
+  return Array.isArray(data) ? data : [];
+}
+
+export async function assignShipmentDriver(trackingId, driverUserId) {
+  const { data } = await api.post(
+    `/shipments/${encodeURIComponent(trackingId)}/assign-driver`,
+    { driver_user_id: driverUserId }
+  );
+  return normalizeShipment(data);
+}
+
+export async function confirmShipmentLoading(trackingId, payload) {
+  const { data } = await api.post(
+    `/shipments/${encodeURIComponent(trackingId)}/confirm-loading`,
+    payload
+  );
+  return normalizeShipment(data);
+}
+
+export async function getShipmentCustodyTimeline(trackingId) {
+  const { data } = await api.get(
+    `/shipments/${encodeURIComponent(trackingId)}/custody`
+  );
+  return Array.isArray(data) ? data : [];
 }

@@ -1,7 +1,8 @@
-import { CheckCircle2, Globe, RefreshCw, Save, WifiOff } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, Globe, RefreshCw, Save, Shield, WifiOff } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import Header from '../components/Header';
-import {
+import { useAuth } from '../context/AuthContext';
+import api, {
   DEFAULT_API_BASE_URL,
   getApiBaseUrl,
   isForceDemoMode,
@@ -11,11 +12,46 @@ import {
 } from '../services/api';
 
 export default function Settings() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [apiUrl, setApiUrl] = useState(getApiBaseUrl());
   const [demoMode, setDemoMode] = useState(isForceDemoMode());
   const [testing, setTesting] = useState(false);
   const [connResult, setConnResult] = useState(null);
   const [savedMsg, setSavedMsg] = useState('');
+  const [users, setUsers] = useState([]);
+  const [warehouses, setWarehouses] = useState([]);
+  const [userMsg, setUserMsg] = useState('');
+
+  const loadAdminScopeData = useCallback(async () => {
+    if (!isAdmin) return;
+    try {
+      const [uRes, whRes] = await Promise.all([
+        api.get('/auth/users'),
+        api.get('/orders/warehouses').catch(() => ({ data: [] })),
+      ]);
+      setUsers(Array.isArray(uRes.data) ? uRes.data : []);
+      setWarehouses(Array.isArray(whRes.data) ? whRes.data : []);
+    } catch {
+      // Ignore in offline/demo mode
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    loadAdminScopeData();
+  }, [loadAdminScopeData]);
+
+  async function handleWarehouseAssign(userId, warehouseIdStr) {
+    setUserMsg('');
+    const assigned_warehouse_id = warehouseIdStr ? Number(warehouseIdStr) : null;
+    try {
+      await api.patch(`/auth/users/${userId}/warehouse`, { assigned_warehouse_id });
+      setUserMsg('Updated warehouse scope assignment.');
+      await loadAdminScopeData();
+    } catch (err) {
+      setUserMsg(err?.response?.data?.detail || 'Failed to update warehouse scope.');
+    }
+  }
 
   function handleSave(e) {
     e.preventDefault();
@@ -144,6 +180,60 @@ export default function Settings() {
           </button>
         </div>
       </form>
+
+      {isAdmin && (
+        <div className="scai-card p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                <Shield className="h-4 w-4 text-blue-400" />
+                User Warehouse Scope Management (Admin Only)
+              </h2>
+              <p className="text-xs text-slate-400">
+                Operators and viewers without an assigned warehouse are fail-closed and have zero shipment access.
+              </p>
+            </div>
+          </div>
+          {userMsg && <p className="text-xs font-medium text-blue-300">{userMsg}</p>}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-800 text-slate-400">
+                <tr>
+                  <th className="py-2 pr-3">Username</th>
+                  <th className="py-2 pr-3">Role</th>
+                  <th className="py-2">Assigned Warehouse Scope</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td className="py-2 pr-3 font-medium text-white">{u.username}</td>
+                    <td className="py-2 pr-3 uppercase text-slate-300">{u.role}</td>
+                    <td className="py-2">
+                      {u.role === 'operator' || u.role === 'viewer' ? (
+                        <select
+                          value={u.assigned_warehouse_id || ''}
+                          onChange={(e) => handleWarehouseAssign(u.id, e.target.value)}
+                          className="rounded border border-slate-700 bg-[#081020] px-2 py-1 text-xs text-slate-200"
+                        >
+                          <option value="">Unassigned (No Access)</option>
+                          {warehouses.map((w) => (
+                            <option key={w.id} value={w.id}>
+                              {w.code} — {w.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="text-slate-500">N/A ({u.role})</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
