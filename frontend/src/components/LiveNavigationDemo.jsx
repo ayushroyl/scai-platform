@@ -18,6 +18,7 @@ import {
   TileLayer,
   useMap,
 } from 'react-leaflet';
+import { getDistributors } from '../services/distributorService';
 import {
   DEFAULT_CUSTOMER_DESTINATION,
   KARNATAKA_CITIES,
@@ -156,8 +157,26 @@ export default function LiveNavigationDemo({
   const [stageIndex, setStageIndex] = useState(-1);
   const [running, setRunning] = useState(false);
   const [truckProgress, setTruckProgress] = useState(0);
+  const [distributors, setDistributors] = useState([]);
   const animRef = useRef(null);
   const stageTimerRef = useRef(null);
+
+  useEffect(() => {
+    getDistributors()
+      .then((rows) => {
+        if (Array.isArray(rows)) {
+          setDistributors(
+            rows.filter(
+              (d) =>
+                d.partnership_status === 'ACTIVE' &&
+                typeof d.latitude === 'number' &&
+                typeof d.longitude === 'number'
+            )
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const origin = useMemo(
     () => KARNATAKA_CITIES.find((c) => c.name === originName) || OPERATOR_ORIGIN_HUB,
@@ -469,6 +488,25 @@ export default function LiveNavigationDemo({
               </div>
             </Popup>
           </CircleMarker>
+
+          {distributors.map((d) => (
+            <CircleMarker
+              key={`demo-dist-${d.id}`}
+              center={[d.latitude, d.longitude]}
+              radius={6}
+              pathOptions={{ color: '#fff', weight: 1.5, fillColor: '#a855f7', fillOpacity: 0.9 }}
+            >
+              <Popup>
+                <div className="text-xs">
+                  <strong>Partner Distributor · {d.distributor_code}</strong>
+                  <p>{d.name}</p>
+                  <p className="text-slate-400">
+                    {d.location} · Reliability: {Math.round((d.reliability_score || 0) * 100)}%
+                  </p>
+                </div>
+              </Popup>
+            </CircleMarker>
+          ))}
 
           {truckPos && stageIndex >= 0 && (
             <Marker position={[truckPos.lat, truckPos.lng]} icon={truckIcon}>

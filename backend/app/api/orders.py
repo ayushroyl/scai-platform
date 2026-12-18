@@ -336,6 +336,63 @@ def list_all_orders(
     return [_serialize_order(db, o) for o in orders]
 
 
+class CreateWarehouseRequest(BaseModel):
+    code: str = Field(min_length=2, max_length=50)
+    name: str = Field(min_length=2, max_length=150)
+    location: str = Field(min_length=2, max_length=200)
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+
+
+@router.get("/orders/warehouses")
+def list_warehouses(
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+) -> list[dict[str, Any]]:
+    rows = db.scalars(select(Warehouse).order_by(Warehouse.id.asc())).all()
+    return [
+        {
+            "id": w.id,
+            "code": w.code,
+            "name": w.name,
+            "location": w.location,
+            "latitude": w.latitude,
+            "longitude": w.longitude,
+        }
+        for w in rows
+    ]
+
+
+@router.post("/orders/warehouses", status_code=201)
+def create_warehouse(
+    body: CreateWarehouseRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(writer),
+) -> dict[str, Any]:
+    code = body.code.strip().upper()
+    existing = db.scalar(select(Warehouse).where(Warehouse.code == code))
+    if existing is not None:
+        raise HTTPException(409, f"Warehouse code '{code}' already exists")
+    wh = Warehouse(
+        code=code,
+        name=body.name.strip(),
+        location=body.location.strip(),
+        latitude=body.latitude,
+        longitude=body.longitude,
+    )
+    db.add(wh)
+    db.commit()
+    db.refresh(wh)
+    return {
+        "id": wh.id,
+        "code": wh.code,
+        "name": wh.name,
+        "location": wh.location,
+        "latitude": wh.latitude,
+        "longitude": wh.longitude,
+    }
+
+
 @router.get("/orders/{order_id}")
 def get_order_detail(
     order_id: int,

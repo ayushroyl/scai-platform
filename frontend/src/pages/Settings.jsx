@@ -22,6 +22,7 @@ export default function Settings() {
   const [users, setUsers] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
   const [userMsg, setUserMsg] = useState('');
+  const [whForm, setWhForm] = useState({ code: '', name: '', location: '', latitude: '', longitude: '' });
 
   const loadAdminScopeData = useCallback(async () => {
     if (!isAdmin) return;
@@ -50,6 +51,25 @@ export default function Settings() {
       await loadAdminScopeData();
     } catch (err) {
       setUserMsg(err?.response?.data?.detail || 'Failed to update warehouse scope.');
+    }
+  }
+
+  async function handleCreateWarehouse(e) {
+    e.preventDefault();
+    setUserMsg('');
+    try {
+      await api.post('/orders/warehouses', {
+        code: whForm.code.trim(),
+        name: whForm.name.trim(),
+        location: whForm.location.trim(),
+        latitude: whForm.latitude !== '' ? Number(whForm.latitude) : null,
+        longitude: whForm.longitude !== '' ? Number(whForm.longitude) : null,
+      });
+      setWhForm({ code: '', name: '', location: '', latitude: '', longitude: '' });
+      setUserMsg('Warehouse created successfully.');
+      await loadAdminScopeData();
+    } catch (err) {
+      setUserMsg(err?.response?.data?.detail || 'Failed to create warehouse.');
     }
   }
 
@@ -195,6 +215,51 @@ export default function Settings() {
             </div>
           </div>
           {userMsg && <p className="text-xs font-medium text-blue-300">{userMsg}</p>}
+          <form onSubmit={handleCreateWarehouse} className="grid grid-cols-1 gap-2 rounded-lg border border-slate-800 bg-[#081020] p-3 sm:grid-cols-6">
+            <input
+              type="text"
+              required
+              placeholder="Code (e.g. WH-BLR-01)"
+              value={whForm.code}
+              onChange={(e) => setWhForm({ ...whForm, code: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Warehouse Name"
+              value={whForm.name}
+              onChange={(e) => setWhForm({ ...whForm, name: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Location (City, State)"
+              value={whForm.location}
+              onChange={(e) => setWhForm({ ...whForm, location: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+            />
+            <input
+              type="number"
+              step="any"
+              placeholder="Lat (optional)"
+              value={whForm.latitude}
+              onChange={(e) => setWhForm({ ...whForm, latitude: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+            />
+            <input
+              type="number"
+              step="any"
+              placeholder="Lng (optional)"
+              value={whForm.longitude}
+              onChange={(e) => setWhForm({ ...whForm, longitude: e.target.value })}
+              className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+            />
+            <button type="submit" className="rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500">
+              Add Warehouse
+            </button>
+          </form>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-800 text-slate-400">
