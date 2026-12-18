@@ -1,4 +1,4 @@
-import { Check, Eye, History, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Check, Eye, History, Sparkles, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Header from '../components/Header';
 import Loading from '../components/Loading';
@@ -12,18 +12,27 @@ import { subscribeRealtimeEvents } from '../services/websocketService';
 
 export default function Recommendations() {
   const [items, setItems] = useState([]);
-  const [isMock, setIsMock] = useState(true);
+  const [isMock, setIsMock] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [filter, setFilter] = useState('All');
   const [selected, setSelected] = useState(null);
   const [note, setNote] = useState('');
 
   const loadRecommendations = useCallback(async () => {
     setLoading(true);
-    const res = await getRecommendations();
-    setItems(res.data);
-    setIsMock(res.isMock);
-    setLoading(false);
+    setError('');
+    try {
+      const res = await getRecommendations();
+      setItems(res.data);
+      setIsMock(res.isMock);
+    } catch (err) {
+      setError(err?.message || 'Failed to load AI recommendations from backend.');
+      setItems([]);
+      setIsMock(false);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -40,14 +49,19 @@ export default function Recommendations() {
   }, [loadRecommendations]);
 
   async function handleDecision(id, decision) {
-    const res = await decideRecommendation(id, decision, note);
-    setItems((prev) =>
-      prev.map((rec) => (rec.id === id ? { ...rec, ...res.data } : rec))
-    );
-    if (selected?.id === id) {
-      setSelected((prev) => ({ ...prev, ...res.data }));
+    setError('');
+    try {
+      const res = await decideRecommendation(id, decision, note);
+      setItems((prev) =>
+        prev.map((rec) => (rec.id === id ? { ...rec, ...res.data } : rec))
+      );
+      if (selected?.id === id) {
+        setSelected((prev) => ({ ...prev, ...res.data }));
+      }
+      setNote('');
+    } catch (err) {
+      setError(err?.message || 'Failed to submit recommendation decision.');
     }
-    setNote('');
   }
 
   const filtered = useMemo(
@@ -67,6 +81,13 @@ export default function Recommendations() {
         subtitle="Human-in-the-loop governance for AI-proposed supply chain interventions."
         isMock={isMock}
       />
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {isMock && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">

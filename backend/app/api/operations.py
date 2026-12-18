@@ -283,6 +283,8 @@ def run_demand_forecast(
         )
     except (KeyError, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(503, f"Demand forecasting artifact unavailable: {exc}") from exc
 
 
 @router.post("/analytics/shipment-delay")
@@ -296,6 +298,8 @@ def run_shipment_delay(
         return get_shipment_adapter().predict_delay(body)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(503, f"Shipment delay model artifact unavailable: {exc}") from exc
 
 
 @router.post("/analytics/route-optimisation")

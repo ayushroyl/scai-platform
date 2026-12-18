@@ -54,10 +54,9 @@ export default function Login() {
           </div>
 
           <div className="mb-6 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3.5 py-2.5 text-xs text-blue-200">
-            <span className="font-semibold text-blue-300">Integration Ready:</span>{' '}
-            Connects to <code className="text-blue-100">/auth/login</code> when backend is
-            running; automatically activates{' '}
-            <span className="font-semibold">Demo Mode</span> if offline.
+            <span className="font-semibold text-blue-300">Live Backend Auth:</span>{' '}
+            Authenticates against <code className="text-blue-100">/api/auth/login</code>.
+            Backend errors are reported directly without silent demo fallbacks.
           </div>
 
           {error && (

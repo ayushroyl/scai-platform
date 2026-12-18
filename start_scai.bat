@@ -2,14 +2,17 @@
 setlocal
 
 set "ROOT_DIR=%~dp0"
-set "VENV_PY=%ROOT_DIR%data-science\.venv\Scripts\python.exe"
+set "VENV_PY=%ROOT_DIR%backend\.venv\Scripts\python.exe"
+if not exist "%VENV_PY%" (
+    set "VENV_PY=%ROOT_DIR%data-science\.venv\Scripts\python.exe"
+)
 set "BACKEND_DIR=%ROOT_DIR%backend"
 set "FRONTEND_DIR=%ROOT_DIR%frontend"
 
 if not exist "%VENV_PY%" (
     echo [ERROR] Python virtual environment not found at:
-    echo         %VENV_PY%
-    echo Create it first or check data-science\.venv.
+    echo         %ROOT_DIR%backend\.venv\Scripts\python.exe
+    echo         or %ROOT_DIR%data-science\.venv\Scripts\python.exe
     pause
     exit /b 1
 )

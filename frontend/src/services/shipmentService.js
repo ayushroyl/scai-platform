@@ -164,11 +164,15 @@ export async function createShipment(payload) {
   return { ...res, data: normalizeShipment(res.data) };
 }
 
-export async function updateShipmentStatus(id, status, location = null, remarks = null) {
-  const backendStatus = UI_TO_BACKEND_STATUS[status] || status;
+export async function updateShipmentStatus(id, statusOrPayload, location = null, remarks = null) {
+  const isObj = statusOrPayload && typeof statusOrPayload === 'object';
+  const rawStatus = isObj ? statusOrPayload.status : statusOrPayload;
+  const resolvedLocation = isObj ? statusOrPayload.location : location;
+  const resolvedRemarks = isObj ? statusOrPayload.remarks : remarks;
+  const backendStatus = UI_TO_BACKEND_STATUS[rawStatus] || rawStatus;
   const body = { status: backendStatus };
-  if (location) body.location = location;
-  if (remarks) body.remarks = remarks;
+  if (resolvedLocation) body.location = resolvedLocation;
+  if (resolvedRemarks) body.remarks = resolvedRemarks;
 
   const res = await executeWithFallback(
     () => api.patch(`/shipments/${encodeURIComponent(id)}/status`, body),
@@ -177,14 +181,14 @@ export async function updateShipmentStatus(id, status, location = null, remarks 
         s.id === id
           ? {
               ...s,
-              status,
+              status: rawStatus,
               currentLocation:
-                location ||
-                (status === 'Delivered' ? s.destination : s.currentLocation),
+                resolvedLocation ||
+                (rawStatus === 'Delivered' ? s.destination : s.currentLocation),
               lastReportedAt: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
-              delayed: status === 'Delayed',
-              delayHours: status === 'Delayed' ? Math.max(s.delayHours || 0, 8) : 0,
-              progress: status === 'Delivered' ? 100 : status === 'Pending' ? 15 : s.progress,
+              delayed: rawStatus === 'Delayed',
+              delayHours: rawStatus === 'Delayed' ? Math.max(s.delayHours || 0, 8) : 0,
+              progress: rawStatus === 'Delivered' ? 100 : rawStatus === 'Pending' ? 15 : s.progress,
             }
           : s
       );

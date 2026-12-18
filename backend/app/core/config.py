@@ -1,8 +1,11 @@
+from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_BACKEND_ENV_FILE = Path(__file__).resolve().parents[2] / '.env'
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
+    model_config = SettingsConfigDict(env_file=str(_BACKEND_ENV_FILE), extra='ignore')
     database_url: str
     jwt_secret: str = Field(min_length=32)
     access_token_minutes: int = Field(default=60, gt=0, le=1440)

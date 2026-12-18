@@ -10,18 +10,28 @@ import { subscribeRealtimeEvents } from '../services/websocketService';
 export default function AgentMonitoring() {
   const [agents, setAgents] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [isMock, setIsMock] = useState(true);
+  const [isMock, setIsMock] = useState(false);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All');
   const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
 
   const loadAgents = useCallback(async () => {
     setLoading(true);
-    const res = await getAgents();
-    setAgents(res.data.agents || []);
-    setLogs(res.data.logs || []);
-    setIsMock(res.isMock);
-    setLoading(false);
+    setError('');
+    try {
+      const res = await getAgents();
+      setAgents(res.data.agents || []);
+      setLogs(res.data.logs || []);
+      setIsMock(res.isMock);
+    } catch (err) {
+      setError(err?.message || 'Failed to load AI agents from backend.');
+      setAgents([]);
+      setLogs([]);
+      setIsMock(false);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -35,14 +45,19 @@ export default function AgentMonitoring() {
 
   async function handleRunCheck(agent) {
     setNotice('');
-    const res = await triggerAgentSync(agent.id);
-    if (res.isMock || res.data?.simulated) {
-      setNotice(
-        `${agent.name}: Backend AI runtime is not connected — real agent execution was not performed.`
-      );
-    } else {
-      setNotice(`${agent.name}: Execution request dispatched to backend.`);
-      loadAgents();
+    setError('');
+    try {
+      const res = await triggerAgentSync(agent.id);
+      if (res.isMock || res.data?.simulated) {
+        setNotice(
+          `${agent.name}: Demo mode active — real backend agent execution was not performed.`
+        );
+      } else {
+        setNotice(`${agent.name}: Execution request dispatched to backend.`);
+        loadAgents();
+      }
+    } catch (err) {
+      setError(`${agent.name}: ${err?.message || 'Agent execution failed.'}`);
     }
   }
 
@@ -68,6 +83,13 @@ export default function AgentMonitoring() {
           </button>
         }
       />
+
+      {error && (
+        <div className="flex items-center gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {notice && (
         <div className="flex items-center gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">

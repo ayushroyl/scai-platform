@@ -1,4 +1,4 @@
-import { Edit3, Plus, Search } from 'lucide-react';
+import { AlertTriangle, Edit3, Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import DataTable from '../components/DataTable';
 import Header from '../components/Header';
@@ -14,8 +14,9 @@ import {
 
 export default function InventoryManagement() {
   const [inventory, setInventory] = useState([]);
-  const [isMock, setIsMock] = useState(true);
+  const [isMock, setIsMock] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [warehouseFilter, setWarehouseFilter] = useState('All');
@@ -34,10 +35,18 @@ export default function InventoryManagement() {
 
   const loadInventory = useCallback(async () => {
     setLoading(true);
-    const res = await getInventory();
-    setInventory(res.data);
-    setIsMock(res.isMock);
-    setLoading(false);
+    setError('');
+    try {
+      const res = await getInventory();
+      setInventory(res.data);
+      setIsMock(res.isMock);
+    } catch (err) {
+      setError(err?.message || 'Failed to load inventory from backend.');
+      setInventory([]);
+      setIsMock(false);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -93,24 +102,29 @@ export default function InventoryManagement() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (editingItem) {
-      const res = await updateInventoryItem(editingItem.id, {
-        ...form,
-        stock: Number(form.stock),
-        reorderPoint: Number(form.reorderPoint),
-        unitCost: Number(form.unitCost),
-      });
-      setInventory((prev) =>
-        prev.map((i) => (i.id === editingItem.id ? { ...i, ...res.data } : i))
-      );
-    } else {
-      const res = await addInventoryItem(form);
-      setInventory((prev) => {
-        const exists = prev.some((i) => i.id === res.data.id);
-        return exists ? prev : [res.data, ...prev];
-      });
+    setError('');
+    try {
+      if (editingItem) {
+        const res = await updateInventoryItem(editingItem.id, {
+          ...form,
+          stock: Number(form.stock),
+          reorderPoint: Number(form.reorderPoint),
+          unitCost: Number(form.unitCost),
+        });
+        setInventory((prev) =>
+          prev.map((i) => (i.id === editingItem.id ? { ...i, ...res.data } : i))
+        );
+      } else {
+        const res = await addInventoryItem(form);
+        setInventory((prev) => {
+          const exists = prev.some((i) => i.id === res.data.id);
+          return exists ? prev : [res.data, ...prev];
+        });
+      }
+      setModalOpen(false);
+    } catch (err) {
+      setError(err?.message || 'Failed to save inventory item.');
     }
-    setModalOpen(false);
   }
 
   const columns = [
@@ -199,6 +213,13 @@ export default function InventoryManagement() {
           </button>
         }
       />
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {loading ? (
         <Loading message="Loading inventory telemetry..." />

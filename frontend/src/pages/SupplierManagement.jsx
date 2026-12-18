@@ -1,4 +1,4 @@
-import { Eye, Search } from 'lucide-react';
+import { AlertTriangle, Eye, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import DataTable from '../components/DataTable';
 import Header from '../components/Header';
@@ -10,18 +10,27 @@ import { getSuppliers } from '../services/supplierService';
 
 export default function SupplierManagement() {
   const [suppliers, setSuppliers] = useState([]);
-  const [isMock, setIsMock] = useState(true);
+  const [isMock, setIsMock] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [riskFilter, setRiskFilter] = useState('All');
   const [selected, setSelected] = useState(null);
 
   const loadSuppliers = useCallback(async () => {
     setLoading(true);
-    const res = await getSuppliers();
-    setSuppliers(res.data);
-    setIsMock(res.isMock);
-    setLoading(false);
+    setError('');
+    try {
+      const res = await getSuppliers();
+      setSuppliers(res.data);
+      setIsMock(res.isMock);
+    } catch (err) {
+      setError(err?.message || 'Failed to load supplier analytics from backend.');
+      setSuppliers([]);
+      setIsMock(false);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -105,6 +114,13 @@ export default function SupplierManagement() {
         subtitle="Evaluate partner SLA reliability, fulfillment ratios, and regional risk exposure."
         isMock={isMock}
       />
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {loading ? (
         <Loading message="Loading supplier analytics..." />

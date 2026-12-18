@@ -29,13 +29,17 @@ export default function PredictiveAnalytics() {
   const [horizonDays, setHorizonDays] = useState(7);
 
   const loadWorkflows = useCallback(async () => {
-    const [res, risk] = await Promise.all([
-      getWorkflows(),
-      getRiskOverview().catch(() => null),
-    ]);
-    setWorkflows(Array.isArray(res.data) ? res.data : []);
-    setIsMock(res.isMock);
-    if (risk) setRiskOverview(risk);
+    try {
+      const [res, risk] = await Promise.all([
+        getWorkflows(),
+        getRiskOverview().catch(() => null),
+      ]);
+      setWorkflows(Array.isArray(res.data) ? res.data : []);
+      setIsMock(res.isMock);
+      if (risk) setRiskOverview(risk);
+    } catch (err) {
+      setError(err?.message || 'Failed to load workflows from backend.');
+    }
   }, []);
 
   useEffect(() => {
@@ -51,64 +55,32 @@ export default function PredictiveAnalytics() {
     e.preventDefault();
     setError('');
     setBusy('demand');
-    const res = await runDemandForecast({
-      product_id: productId.trim(),
-      store_id: storeId.trim(),
-      horizon_days: Number(horizonDays),
-    });
-    if (res.isMock || !res.data) {
-      setError('Backend ML endpoint unavailable. Ensure FastAPI is running and you are signed in.');
+    try {
+      const res = await runDemandForecast({
+        product_id: productId.trim(),
+        store_id: storeId.trim(),
+        horizon_days: Number(horizonDays),
+      });
+      if (res.isMock || !res.data) {
+        setError('Demand forecasting requires live backend mode (disable Force Demo Mode).');
+        setDemandResult(null);
+      } else {
+        setDemandResult(res.data);
+      }
+    } catch (err) {
+      setError(err?.message || 'Demand forecast endpoint failed.');
       setDemandResult(null);
-    } else {
-      setDemandResult(res.data);
+    } finally {
+      setBusy('');
     }
-    setBusy('');
   }
 
   async function handleDelayCheck() {
     setError('');
     setBusy('delay');
-    const res = await runShipmentDelayCheck({
-      shipment_id: 'SHIP-DEMO-001',
-      scheduled_shipping_days: 2,
-      shipping_mode: 'Second Class',
-      order_item_quantity: 2,
-      product_price: 99.99,
-      sales: 199.98,
-      latitude: 18.25,
-      longitude: -66.03,
-    });
-    if (res.isMock || !res.data) {
-      setError('Backend shipment-delay endpoint unavailable.');
-      setDelayResult(null);
-    } else {
-      setDelayResult(res.data);
-    }
-    setBusy('');
-  }
-
-  async function handleRouteOpt() {
-    setError('');
-    setBusy('route');
-    const res = await runRouteOptimisation({ n_customers: 15, enforce_time_windows: true });
-    if (res.isMock || !res.data) {
-      setError('Backend OR-Tools routing endpoint unavailable.');
-      setRouteResult(null);
-    } else {
-      setRouteResult(res.data);
-    }
-    setBusy('');
-  }
-
-  async function handleTriggerWorkflow() {
-    setError('');
-    setBusy('workflow');
-    const res = await submitDisruptionEvent({
-      event_type: 'SHIPMENT_DELAYED',
-      shipment_id: 'SHIP-DEMO-001',
-      event_source: 'synthetic_demo',
-      is_simulated: true,
-      payload: {
+    try {
+      const res = await runShipmentDelayCheck({
+        shipment_id: 'SHIP-DEMO-001',
         scheduled_shipping_days: 2,
         shipping_mode: 'Second Class',
         order_item_quantity: 2,
@@ -116,20 +88,76 @@ export default function PredictiveAnalytics() {
         sales: 199.98,
         latitude: 18.25,
         longitude: -66.03,
-        product_id: productId.trim(),
-        store_id: storeId.trim(),
-        supplier_id: '4342d4b2ba6b161468c63a7e7cfce593',
-        dependent_order_ids: ['ORD-9001', 'ORD-9002'],
-      },
-    });
-    if (res.isMock || !res.data) {
-      setError('Backend event orchestrator unavailable (operator/admin login required).');
-      setWorkflowResult(null);
-    } else {
-      setWorkflowResult(res.data);
-      loadWorkflows();
+      });
+      if (res.isMock || !res.data) {
+        setError('Shipment delay prediction requires live backend mode.');
+        setDelayResult(null);
+      } else {
+        setDelayResult(res.data);
+      }
+    } catch (err) {
+      setError(err?.message || 'Shipment-delay endpoint failed.');
+      setDelayResult(null);
+    } finally {
+      setBusy('');
     }
-    setBusy('');
+  }
+
+  async function handleRouteOpt() {
+    setError('');
+    setBusy('route');
+    try {
+      const res = await runRouteOptimisation({ n_customers: 15, enforce_time_windows: true });
+      if (res.isMock || !res.data) {
+        setError('OR-Tools routing requires live backend mode.');
+        setRouteResult(null);
+      } else {
+        setRouteResult(res.data);
+      }
+    } catch (err) {
+      setError(err?.message || 'OR-Tools routing endpoint failed.');
+      setRouteResult(null);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function handleTriggerWorkflow() {
+    setError('');
+    setBusy('workflow');
+    try {
+      const res = await submitDisruptionEvent({
+        event_type: 'SHIPMENT_DELAYED',
+        shipment_id: 'SHIP-DEMO-001',
+        event_source: 'synthetic_demo',
+        is_simulated: true,
+        payload: {
+          scheduled_shipping_days: 2,
+          shipping_mode: 'Second Class',
+          order_item_quantity: 2,
+          product_price: 99.99,
+          sales: 199.98,
+          latitude: 18.25,
+          longitude: -66.03,
+          product_id: productId.trim(),
+          store_id: storeId.trim(),
+          supplier_id: '4342d4b2ba6b161468c63a7e7cfce593',
+          dependent_order_ids: ['ORD-9001', 'ORD-9002'],
+        },
+      });
+      if (res.isMock || !res.data) {
+        setError('Event orchestrator requires live backend mode.');
+        setWorkflowResult(null);
+      } else {
+        setWorkflowResult(res.data);
+        loadWorkflows();
+      }
+    } catch (err) {
+      setError(err?.message || 'Event orchestrator failed (operator/admin role required).');
+      setWorkflowResult(null);
+    } finally {
+      setBusy('');
+    }
   }
 
   return (

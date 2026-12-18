@@ -12,7 +12,7 @@ export default function Header({ title, subtitle, isMock, actions }) {
                   : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
               }`}
             >
-              {isMock ? 'Demo Data (Backend Offline)' : 'Live API Connected'}
+              {isMock ? 'Demo Mode (Simulated)' : 'Live API Connected'}
             </span>
           )}
         </div>

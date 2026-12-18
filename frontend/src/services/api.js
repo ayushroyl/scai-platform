@@ -25,9 +25,10 @@ export function setForceDemoMode(enabled) {
 
 const api = axios.create({
   baseURL: getApiBaseUrl(),
-  timeout: 5000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': 'true',
   },
 });
 
@@ -46,13 +47,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const detail = error.response?.data?.detail;
     const normalized = {
       status: error.response?.status || 0,
       message:
+        (typeof detail === 'string' ? detail : null) ||
         error.response?.data?.message ||
         error.message ||
         'Network error communicating with backend API',
       isNetworkError: !error.response,
+      response: error.response,
       raw: error,
     };
     if (normalized.status === 401) {
@@ -63,9 +67,9 @@ api.interceptors.response.use(
 );
 
 /**
- * Executes a live backend API call and falls back cleanly to mock data
- * only when the backend endpoint is unavailable or demo mode is enabled.
- * Always surfaces `isMock` so the UI never misrepresents mock data as live.
+ * Executes a live backend API call.
+ * Only returns mock data when the user explicitly enables Force Demo Mode in Settings.
+ * Real backend connectivity or HTTP errors are propagated instead of silently falling back.
  */
 export async function executeWithFallback(apiRequestFn, mockFallbackFn) {
   if (isForceDemoMode()) {
@@ -77,24 +81,13 @@ export async function executeWithFallback(apiRequestFn, mockFallbackFn) {
     };
   }
 
-  try {
-    const response = await apiRequestFn();
-    return {
-      data: response.data?.data ?? response.data,
-      isMock: false,
-      source: 'api',
-      message: 'Live API response',
-    };
-  } catch (err) {
-    return {
-      data: mockFallbackFn(),
-      isMock: true,
-      source: 'demo-fallback',
-      message: err.isNetworkError
-        ? 'Backend API unreachable — displaying clearly marked demo data'
-        : `Endpoint returned ${err.status || 'error'} — displaying clearly marked demo data`,
-    };
-  }
+  const response = await apiRequestFn();
+  return {
+    data: response.data?.data ?? response.data,
+    isMock: false,
+    source: 'api',
+    message: 'Live API response',
+  };
 }
 
 export async function testBackendConnection() {

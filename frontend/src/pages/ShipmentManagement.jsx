@@ -24,8 +24,9 @@ export default function ShipmentManagement() {
   const canAssignDriver = user?.role === 'admin' || user?.role === 'operator';
   const [shipments, setShipments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  const [isMock, setIsMock] = useState(true);
+  const [isMock, setIsMock] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
@@ -46,10 +47,18 @@ export default function ShipmentManagement() {
 
   const loadShipments = useCallback(async () => {
     setLoading(true);
-    const res = await getShipments();
-    setShipments(res.data);
-    setIsMock(res.isMock);
-    setLoading(false);
+    setError('');
+    try {
+      const res = await getShipments();
+      setShipments(res.data);
+      setIsMock(res.isMock);
+    } catch (err) {
+      setError(err?.message || 'Failed to load shipments from backend.');
+      setShipments([]);
+      setIsMock(false);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -70,8 +79,8 @@ export default function ShipmentManagement() {
       if (mapShipment?.id === trackingId) {
         setMapShipment((prev) => ({ ...prev, ...updated }));
       }
-    } catch {
-      // Ignore if unauthorized or mock mode
+    } catch (err) {
+      setError(err?.message || 'Failed to assign driver.');
     }
   }
 
@@ -90,15 +99,20 @@ export default function ShipmentManagement() {
   }, [shipments, search, statusFilter]);
 
   async function handleStatusChange(id, newStatus) {
-    const res = await updateShipmentStatus(id, newStatus);
-    setShipments((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, ...res.data } : s))
-    );
-    if (selectedShipment?.id === id) {
-      setSelectedShipment((prev) => ({ ...prev, ...res.data }));
-    }
-    if (mapShipment?.id === id) {
-      setMapShipment((prev) => ({ ...prev, ...res.data }));
+    setError('');
+    try {
+      const res = await updateShipmentStatus(id, newStatus);
+      setShipments((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, ...res.data } : s))
+      );
+      if (selectedShipment?.id === id) {
+        setSelectedShipment((prev) => ({ ...prev, ...res.data }));
+      }
+      if (mapShipment?.id === id) {
+        setMapShipment((prev) => ({ ...prev, ...res.data }));
+      }
+    } catch (err) {
+      setError(err?.message || 'Failed to update shipment status.');
     }
   }
 
@@ -110,23 +124,28 @@ export default function ShipmentManagement() {
       return;
     }
     setSubmitting(true);
-    const res = await createShipment(form);
-    setShipments((prev) => {
-      const exists = prev.some((s) => s.id === res.data.id);
-      return exists ? prev : [res.data, ...prev];
-    });
-    setMapShipment(res.data);
-    setSubmitting(false);
-    setCreateOpen(false);
-    setForm({
-      origin: KARNATAKA_CITIES[0].name,
-      destination: KARNATAKA_CITIES[1].name,
-      transportAgent: '',
-      expectedDelivery: '',
-      cargo: '',
-      carrierMode: 'Ground Freight',
-      status: 'Pending',
-    });
+    try {
+      const res = await createShipment(form);
+      setShipments((prev) => {
+        const exists = prev.some((s) => s.id === res.data.id);
+        return exists ? prev : [res.data, ...prev];
+      });
+      setMapShipment(res.data);
+      setCreateOpen(false);
+      setForm({
+        origin: KARNATAKA_CITIES[0].name,
+        destination: KARNATAKA_CITIES[1].name,
+        transportAgent: '',
+        expectedDelivery: '',
+        cargo: '',
+        carrierMode: 'Ground Freight',
+        status: 'Pending',
+      });
+    } catch (err) {
+      setFormError(err?.message || 'Failed to create shipment.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const columns = [
@@ -222,6 +241,13 @@ export default function ShipmentManagement() {
           </button>
         }
       />
+
+      {error && (
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Search & Filter Bar */}
       <div className="scai-card mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
