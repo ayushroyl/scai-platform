@@ -110,7 +110,7 @@ export default function DistributorPortal() {
       }
       await loadAll();
     } catch (err) {
-      setError(err?.response?.data?.detail || `Failed to ${action} request.`);
+      setError(err?.response?.data?.detail || err?.message || `Failed to ${action} request.`);
     }
   };
 
@@ -289,6 +289,11 @@ export default function DistributorPortal() {
                     {r.rejection_reason ? ` · Reason: ${r.rejection_reason}` : ''}
                   </p>
                   {r.status === 'PENDING_APPROVAL' && (
+                    <p className="text-[11px] text-amber-300">
+                      Awaiting operator/admin approval before you can accept or reject this request.
+                    </p>
+                  )}
+                  {r.status === 'SENT_TO_DISTRIBUTOR' && (
                     <div className="space-y-2 pt-1">
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <input

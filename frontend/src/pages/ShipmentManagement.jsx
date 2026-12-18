@@ -39,6 +39,7 @@ export default function ShipmentManagement() {
     origin: KARNATAKA_CITIES[0].name,
     destination: KARNATAKA_CITIES[1].name,
     transportAgent: '',
+    assignedDriverId: '',
     expectedDelivery: '',
     cargo: '',
     carrierMode: 'Ground Freight',
@@ -478,6 +479,31 @@ export default function ShipmentManagement() {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-slate-300">
+                Assign Driver Account
+              </label>
+              <select
+                value={form.assignedDriverId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  const drv = drivers.find((d) => String(d.id) === nextId);
+                  setForm((prev) => ({
+                    ...prev,
+                    assignedDriverId: nextId,
+                    transportAgent: prev.transportAgent || (drv ? drv.username : ''),
+                  }));
+                }}
+                className="scai-input"
+              >
+                <option value="">Unassigned (assign later)</option>
+                {drivers.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.username} (#{d.id})
+                  </option>
+                ))}
+              </select>
+            </div>
             <div>
               <label className="mb-1 block text-xs text-slate-300">
                 Assigned Transport Agent

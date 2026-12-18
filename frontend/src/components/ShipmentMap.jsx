@@ -26,6 +26,7 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet';
+import { getDistributors } from '../services/distributorService';
 import {
   KARNATAKA_CITIES,
   fetchOsrmRoute,
@@ -174,6 +175,25 @@ export default function ShipmentMap({
   const [customOrigin, setCustomOrigin] = useState('');
   const [customDestination, setCustomDestination] = useState('');
   const [customRouteData, setCustomRouteData] = useState(null);
+  const [distributors, setDistributors] = useState([]);
+  const [showDistributors, setShowDistributors] = useState(true);
+
+  useEffect(() => {
+    getDistributors()
+      .then((rows) => {
+        if (Array.isArray(rows)) {
+          setDistributors(
+            rows.filter(
+              (d) =>
+                d.partnership_status === 'ACTIVE' &&
+                typeof d.latitude === 'number' &&
+                typeof d.longitude === 'number'
+            )
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const activeShipment = useMemo(() => {
     if (selectedShipment && shipments.some((s) => s.id === selectedShipment.id)) {
@@ -677,6 +697,18 @@ export default function ShipmentMap({
             </button>
             <button
               type="button"
+              onClick={() => setShowDistributors((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                showDistributors
+                  ? 'border-purple-400/60 bg-purple-500/20 text-purple-200'
+                  : 'border-slate-700/80 bg-[#111f3b] text-slate-300 hover:bg-[#172a50]'
+              }`}
+            >
+              <MapPin className="h-3.5 w-3.5 text-purple-400" />
+              Distributors ({distributors.length})
+            </button>
+            <button
+              type="button"
               onClick={() => setPickMode((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 pickMode
@@ -948,6 +980,35 @@ export default function ShipmentMap({
               </Popup>
             </Marker>
           )}
+
+          {/* Active Partner Distributors */}
+          {showDistributors &&
+            distributors.map((d) => (
+              <CircleMarker
+                key={`map-dist-${d.id}`}
+                center={[d.latitude, d.longitude]}
+                radius={7}
+                pathOptions={{
+                  color: '#ffffff',
+                  weight: 1.5,
+                  fillColor: '#a855f7',
+                  fillOpacity: 0.9,
+                }}
+              >
+                <Popup>
+                  <div className="text-xs text-slate-200 max-w-[220px]">
+                    <p className="font-semibold text-purple-300">
+                      Partner Distributor · {d.distributor_code}
+                    </p>
+                    <p className="mt-0.5 font-medium text-white">{d.name}</p>
+                    <p className="mt-0.5 text-slate-300">{d.location}</p>
+                    <p className="mt-0.5 text-emerald-300">
+                      Reliability: {Math.round((d.reliability_score || 0) * 100)}%
+                    </p>
+                  </div>
+                </Popup>
+              </CircleMarker>
+            ))}
 
           {/* Searched Place Marker */}
           {searchedPin && (

@@ -152,6 +152,7 @@ export async function createShipment(payload) {
     expected_delivery: payload.expectedDelivery
       ? new Date(payload.expectedDelivery).toISOString()
       : null,
+    assigned_driver_id: payload.assignedDriverId ? Number(payload.assignedDriverId) : null,
   };
 
   const res = await executeWithFallback(
